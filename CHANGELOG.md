@@ -2,6 +2,28 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 未发布 — 移除透视档（acrylic）
+
+**透视档整条线删除**（2026-11-23，用户确认）。此前留着「休眠代码」，理由是可随时复活；
+但不可达的分支只会让人误以为功能还在，决定清干净：
+
+- `GLASS_MODES` 从 `['off','soft','full','acrylic']` 收回 `['off','soft','full']`。
+- Host 半删除 `BUXU_ACRYLIC_ON_COMMAND` / `BUXU_ACRYLIC_OFF_COMMAND` 两条命令、
+  `handleBuxuAcrylic()` 实现与其注册 effect。
+- 客户端删除 `sendAcrylicCommand()`、`glassAcrylicHostState/Sent/Desired`、
+  `glassClientCtx`、`onAC()` 渲染臂，以及 `glassCss` 里 4 处 `mode === 'acrylic'` 分支。
+- 为什么删得掉：插件宿主是受限 Node 进程，`import('electron')` 只返回路径字符串，
+  `electron.BrowserWindow` 永远不可达 —— 这条命令从设计上就不可能成功。
+
+**升级影响**：配置里若残留 `glassEffect: acrylic`，schema 校验会拒收该值。
+本仓库已把 `cordis.patch.yml` 与部署副本同步为 `soft`；**升级前请自行确认该字段**，
+否则插件会因配置非法而加载失败。客户端另有一层兜底：任何非 `off`/`full` 的值都按 `soft` 处理。
+
+**QA 反向守卫**：`_qa_glass` 原先断言「acrylic 源码齐备」，现改为「必须已彻底删除」，
+并新增「生成 CSS 里不得出现 `data-buxu-glass='acrylic'`」。
+注意该断言会先剔除注释再匹配 —— 删除说明里提到这些名字是正常的。
+全套 73 项通过。
+
 ## 0.12.0 — 排印与浮层（2026-11-22）
 
 「高级感的下一级不在颜色里，在排印与秩序里。」三个新层，全部温和声明、独立开关、深浅两套：
