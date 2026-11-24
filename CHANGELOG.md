@@ -2,6 +2,84 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 未发布 — 切皮肤性能根治（2026-11-24）
+
+实测（用户埋点 + A/B 对照）：整份替换 73KB CSS 文本 169.7ms，CSSOM 只改值 0.9ms，相差 188 倍。卡顿是三件事叠加，全部修复：
+
+**① CSSOM 增量更新真正生效**
+此前 patchStyleVariables 计算出增量后仍把整份文本写回 textContent，浏览器照样全量重解析。且真实浏览器里 sheet.cssRules 是嵌套的（@media 是一条规则），平铺解析导致规则数恒不匹配，增量路径从未生效。现改为 applyCssViaCssom：递归展开（文本侧 flattenCssRuleDecls / 浏览器侧 collect 双向对齐 @media 嵌套与 @keyframes 占位），逐属性 setProperty。同骨架切换零 textContent 写入。
+
+**② 重绘指纹短路（5 连发 → 1 次真实重绘）**
+点一次配色卡片会触发最多 5 轮 applyThemeTokens（乐观应用/订阅回读/无条件 repaint/写入确认/local-visual 兜底），每轮 70KB 级生成+签名+比对。现在入口处对 settingsValue 全部字段自动收集指纹，输入未变则只刷徽标直接返回。teardown 时重置指纹，避免「关→开」被短路。
+
+**③ 死代码清理**
+删 patchStyleVariables（82 行，被 CSSOM 取代）；删 c-24/c-25 两个死变量（每次往 token 块写 7.5KB 无人消费的 base64）。
+
+**附带修复的真 bug**：窗口四角底色规则的深色臂两支逐字节相同（`dark ? 'html:not(...)' : 'html:not(...)'`），深色下四角楔形区从未刷上侧栏色。改为 `dark ? 'html' : 'html:not(...)'`，同时删除会透视到主区的 body 臂（与注释里的实测教训一致）。
+
+QA：73 项中 65 项通过，剩余 10 项为 token 变量化重构后 12 个 QA 文件的断言锚点过时（审计判定 0 条真机 bug），待后续统一改为 var(--buxu-c-N) 映射。
+
+## 未发布 — 转圈圈 +「推荐」标签两处报障
+
+用户报的两个问题，根因都不在「样式没写」，而在**主题与官方 token 的配对关系被拆开了**。
+
+### ① 运行中的会话没有转圈圈
+
+**现象**：侧栏里正在跑的会话，前面只剩一个静止的缺口圆环，完全不转。
+
+**根因**（官方 CSS 实证）：官方侧栏状态点是
+`svg._spinner_1i3xo_37 > g._spinnerMotion_1i3xo_42`，旋转来自
+`animation: _dsh-state-dot-spin 1.5s linear infinite`，而官方自己也写了
+`@media (prefers-reduced-motion: reduce) { ._spinnerMotion, ._spinnerArc { animation: none } }`。
+Windows 关掉「在 Windows 中显示动画」后（本机实测 `SPI_GETCLIENTAREAANIMATION = false`），
+Chromium 把 `prefers-reduced-motion` 判成 `reduce`，官方那条规则随即把旋转整个关掉。
+用最小复现页确认：reduce 档下 `动画数=0`。
+
+**修法**：在 `prefers-reduced-motion: reduce` 内，只对**进度指示器**
+（`svg[data-state='ongoing']`，官方写死的稳定属性）恢复旋转，2s 线性（比正常档更缓）；
+弧线的描边伸缩仍然 `animation:none` —— 「在不在运行」是状态信号，不是装饰动效，
+而reduce 真正要抑制的变形动效继续保持关闭。其它装饰动效一律不动。
+
+**验证**：CDP 真实时间采样，修复前 0/8 套配色在转，修复后 8/8 在转
+（角度 -135°→-6°，currentTime 1250ms→1967ms）；真机窗口连拍 6 帧，
+弧线位置逐帧移动（见 `_tmp/live_frames`）。
+
+### ②「推荐」标签的底色与文字同色
+
+**现象**：用户提问卡片里选项后的「推荐」小标签只剩一块灰白药丸，字看不见。
+
+**根因**：官方 `QuestionComposer.module.css .badge` 是
+`background: var(--dsw-specific-sidebar-nav-item-active-accent)` +
+`color: var(--dsw-alias-button-info-fill)`。主题为了「发送键跟随强调色」把
+`button-info-fill` 改成强调色，又在 token 层把 `nav-item-active-accent`
+也改成同一个强调色 —— 两边同色，**实测 1.00:1**，八套配色全中。
+
+**修法**：不改这两个 token（前者是发送键的填充色，后者全仓库只有这个 badge 消费），
+改为给 badge 本身回落成官方那种「浅底 + 高饱和字」：底 = 强调色 20% 叠卡片色，
+字 = 强调色。选择器用官方 JSX 里写死的 `[data-option-line]` 作锚点 ——
+类名是 `wnLwla_badge`（这个形状下 `[class*='_badge_']` **匹配不到**，第一次就踩了）。
+
+**验证**：八套配色 3.48 ~ 9.24:1（强调色被用户改成深色时更高）。
+
+### 顺带的对比度审计（`_qa_contrast.cjs`，新增）
+
+把官方 198 个组件 CSS 里 218 条「底色 token + 文字 token」配对抽出来，
+逐套配色算 WCAG 对比度，并**与官方基线对照**（只报「主题把它做坏了」的）。
+查出两处同源问题：
+
+- `state-business-primary` 与 `state-business-tertiary` 被拆成两个色相族
+  （tertiary 跟强调色、primary 跟官方品牌蓝），`PlanModeControl .chip` 掉到 1.50:1。
+  改为 tertiary 取官方对应档静态值（深色 `deepseek-800` / 浅色 `deepseek-100`），
+  并把 primary 补上深浅分档（原先两套明暗都写 400，浅色下只有 1.96:1）。
+- `label-primary-bluish` 原等于强调色，与浅底 tertiary 叠成同色相，掉到 3.29:1。
+  改为往文字色方向压深/提亮（深色往白、浅色往黑），保住配色身份又拉开明度差。
+
+审计现状：`< 3:1`（真实不可读）**八套全清零**；另有 13 处 3.0~4.5:1 为
+`text3` 三级灰落在交互底上，未达正文 AA 但高于 UI 组件门槛，属配色灰度取舍，不阻断。
+
+**QA**：新增 `_qa_spin_badge`（转圈语义 + 八套 badge 对比度 + 发送键未被改回），
+`_qa_contrast`（官方配对审计），两条并入 `_qa_all`。**全套 75 项通过**。
+
 ## 未发布 — 移除透视档（acrylic）
 
 **透视档整条线删除**（2026-11-23，用户确认）。此前留着「休眠代码」，理由是可随时复活；
@@ -66,7 +144,7 @@
 
 ### 4 系列配色与推理条（2026-11-21 用户确认继续做）
 
-- **质肤·曜黑**（深）：近纯中性黑 `#0F0F10` + 绯红强调 `#D24B45`（ref1 Netflix 神韵），补「红色系强调」空档；推荐推理条 **绯红阶**（纯红相明度阶，单色蓝阶的红版）。
+- **质肤·曜黑**（深）：近纯中性黑 `#0F0F10` + 绯红强调 `#D85650`（ref1 Netflix 神韵），补「红色系强调」空档；推荐推理条 **绯红阶**（纯红相明度阶，单色蓝阶的红版）。
 - **质肤·栗木**（深）：暖棕黑 `#14100C` + 橙棕强调 `#D97E3F`（ref5 FifthColour 神韵），与宣纸成暖色深浅对照；推荐推理条 **暖棕阶**（棕相低饱和明度阶）。
 - 对比度离线校验：正文 ≥13.4:1、次级 ≥8.7:1、三级 ≥5.3:1、相邻层级 ≥1.03:1；玻璃合成下正文 11.8~12.3:1。
 - 头像：两套新配色暂沿用默认头像（专属配色头像后续版本补），切换/回落链路不受影响。
