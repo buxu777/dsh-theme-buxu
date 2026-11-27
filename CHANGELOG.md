@@ -2,6 +2,91 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 未发布 — 浅色皮肤黑块修复（2026-11-27）
+
+**用户反馈**：云白 / 宣纸下左上 HARNESS 药丸、代码块、行内代码胶囊出现黑块；刚切换正常，约 1 秒后变坏。
+
+**根因（读官方 asar 源码确证）**
+
+1. 官方 `dsh-client-ui-layout` 的 `ThemePresenter.apply(snapshot)` 在启动与**每次 `theme/change`** 都按官方自己的偏好执行
+   `body.setAttribute('data-ds-dark-theme', '')` / `removeAttribute(...)`，并写 `html.style.colorScheme`。
+2. 主题 `applyColorMode` 的 `setAttribute` 补丁是 `orig.set(name, wantDark ? '' : value)` —— 浅色下把官方写入**原样放行**，
+   属性被加回 body；`toggleAttribute`（官方启动脚本 `dsh-client-ui-theme` 用的）完全没拦。
+3. 主题接管的 token 作用域是 `html:not([data-ds-dark-theme]) body`（属性在 body 上，仍命中），界面因此仍是浅色；
+   未接管的 `--dsw-alias-markdown-inline-code` / `markdown-code-block` / `label-primary-inverted` 吃到官方深色档 → 黑底黑字。
+
+**改动（全部在 lib/client.js）**
+
+| # | 位置 | 改动 |
+|---|------|------|
+| 1 | `applyColorMode` | `setAttribute` 浅色改为吞掉写入并 `removeAttribute`；新增 `toggleAttribute` 补丁；还原函数先让守卫静默，再还原四个方法 |
+| 2 | `ensureDarkAttrGuard`（新增） | MutationObserver 守卫 body 的 KEY 属性 + html 的 `style`（color-scheme），与主题期望不一致时微任务内（绘制前）复位；`buxuWantsDark` 为 null（已还原原生 / 主题关闭）时静默；body 被 SPA 替换时重建 |
+| 3 | `buildCss` token 块 | 接管 `markdown-code-block / -banner / inline-code / code-segment-selected / -unselected / citation / placeholder / turn-trigger-bg(-hover)`：正文色向底色混 5~10%，深色略亮、浅色略沉、色相自动跟皮肤；`label-primary-inverted` = bgBase，与 label-primary 永远互为反色 |
+
+**验证**
+
+- `_qa_darkattr_guard.cjs`（新，登记进 `_qa_all`）53/53：按官方源码逐行复刻 setAttribute / removeAttribute /
+  toggleAttribute / style.colorScheme 回流与绕过补丁的直写，浅色下属性挂不上、color-scheme 复位、无自触发循环；
+  深色下反向守卫；8 套配色代码面 token 全部接管，代码文字对比度 ≥10.6:1、HARNESS 药丸 ≥12.2:1、
+  行内代码底与内容面差 1 档（1.14~1.15:1）。
+- `_qa_body_hub.cjs` 架构断言更新为 4 个观察器并新增守卫结构检查，16/16。
+- `_btcheck` ✓、`node --check` ✓、`_qa_all` 75/77（剩 2 项为本机缺 PIL 的旧问题，改前即失败）。
+- 已部署安装副本（SHA256 `915EB80C…`），旧版备份 `client.js.bak-20261127-093911-darkattr`。
+
+## 未发布 — 换肤提速（2026-11-27）
+
+**用户反馈**：切换皮肤比较慢；设置页里切比内容窗口右上角快捷按钮「快一点点」。
+
+**根因（读代码 + asar 扫描 + 对照脚本实测，非猜测）**
+
+1. 「慢」的大头是**视觉上的淡入**：官方样式表给按钮 / 导航行 / 聊天视图等大量元素
+   声明了 100~160ms 的 color / background-color 过渡（扫描 app.asar 得 52 种颜色类过渡
+   声明）。主题一换，这些过渡同时启动，几百个元素逐帧重算 + 重绘，玻璃档下侧栏 /
+   输入卡半透明层跟着每帧重画 —— 与 11-22 用户要求移除自家 150ms 动效是同一类问题，
+   只是这次来自官方样式表。
+2. **快捷按钮比设置页更慢**：弹窗开着时，一次点选会让设置层连发 5 次通知
+   （本地预览 / 乐观更新 / pending / Host 回读 / 完成），`PalettePopover` 订阅后每次都
+   同步 `forceUpdate` → 首帧之前把 8 张 SVG 缩略图（≈700 节点）重渲染 2 遍。
+   设置页不开弹窗，所以少这一截。
+3. 每次真正重绘都顺带做**强制回流**：`syncSidebarWidth()` / `syncCenterRight()` 在刚写完
+   75KB 样式表后立刻 `getBoundingClientRect()`，外加一次 `:has()` 全文档查询；
+   `avatarsRescan()` 6 次全文档 `querySelectorAll` 也抢在首帧之前；`applySettings`
+   不论改了什么都在下一帧再做一次列宽强制测量。这些对「换配色」全是无用功
+   （侧栏 / 右缘 / 列宽根本不会因配色变化）。
+
+**改动（全部在 lib/client.js，均带回退说明）**
+
+| # | 位置 | 改动 |
+|---|------|------|
+| 1 | `beginInstantSwitch` / `endInstantSwitch`（新增，`upsertStyle` 旁） | 真正重绘前给 `<html>` 挂 `data-buxu-switching`，配合一条静态守卫规则把**这一两帧**的 transition 关掉；双 rAF 后摘除，160ms 定时器兜底（后台 rAF 不跑也不至于永久压制）。启动期来源（`effect:*` / `domready` / `configForms:initial` / `contract:*`）不挂，避免就地完成官方右栏开合动画。`teardownTheme` 与 effect cleanup 一并清理。 |
+| 2 | `PaletteOption` → `PaletteOptionMemo` | `React.memo` 包裹（宿主无 memo 时退化原样）；`resolvePaletteColors` 按 `id+tone+accent+accentUserSet` 缓存返回同一对象；`onPick` 按 id 固定引用（`palettePickHandler`）。结果：一次点选只有「选中态变了」的两张卡重渲染，其余 6 张命中 memo。 |
+| 3 | `PalettePopover` 订阅 | 设置层通知改为 rAF 合并（5 次 → 下一帧最多 1 次），卸载时取消。 |
+| 4 | `syncSidebarWidth` / `syncCenterRight` | 观察器在位且目标仍在文档里 → 直接返回不测量；目标被替换（重挂载）时自动重挂观察器。首次挂载行为不变。 |
+| 5 | `applyThemeTokens` 里的 `avatarsRescan()` | 推到下一帧（无 rAF 的环境退回同步）；avatars effect cleanup 取消该帧。 |
+| 6 | `applySettings` 里的 `contentWidthReeval()` | 只在 `contentMaxWidth` / `contentFollowWindow` / `enabled` 变化时调用。 |
+
+**对照证据**（`new-chat/qa_switch_cost.cjs`：同一套桩分别加载改动前/后，模拟一次快捷换肤）
+
+| 首帧之前 | 改动前 | 改动后 |
+|---|---|---|
+| 强制回流（getBoundingClientRect） | 2 | 0 |
+| `:has()` 全文档查询 | 1 | 0 |
+| 全文档 querySelectorAll | 6 | 1（其余 5 次移到下一帧） |
+| 弹窗重渲染次数 | 2 | 1 |
+| 缩略图组件调用（PaletteOption） | 16 | 2（6 次 memo 命中；下一帧合并的那次 8 张全部命中） |
+| 下一帧强制测量（列宽） | 1 | 0 |
+| 瞬时守卫 | 无 | 挂上 → 两帧后解除 ✓ |
+
+**回归**：`_btcheck` ✓、`node --check` ✓、`_qa_all` 73/75（与改动前基线一致；仅剩的 2 项是
+`_qa_shirt_render2.py` / `_qa_todo_preview.py`，本机 Python 缺 PIL，改动前就失败）。
+`_qa_popdesign.cjs` 的「点选仍调用 switchPalette」断言随 #2 同步更新（兼容两种写法）。
+
+**已知副作用（可接受）**：换肤瞬间若恰有官方布局动画在跑（如右栏开合 600ms），该动画会被就地完成。
+
+**没做的事**：整树样式重算（CHANGELOG 11-25 实测 ≈44ms/7451 节点）仍是结构性成本，
+本轮没有再碰 CSS 生成层。要再往下压只能减少 `[class*=…]`（58 处）与 `:has()`（27 处）选择器，
+那是另一个量级的改造。
+
 ## 未发布 — 回退换肤性能改造（2026-11-25，用户确认）
 
 **结论先说：换肤卡顿无法靠「少解析 CSS」解决。**
