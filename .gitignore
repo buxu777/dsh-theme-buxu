@@ -37,3 +37,6 @@ yarn.lock
 
 # 说明：npm 发布内容由 package.json 的 files 白名单决定（lib/assets/locale/
 # icon.svg/cordis.patch.yml/README.md/LICENSE），.gitignore 只管 git。
+
+# ---- 版本备份（历代 .bak，绝不入库）----
+*.bak-*

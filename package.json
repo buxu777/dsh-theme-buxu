@@ -1,8 +1,11 @@
 {
   "name": "dsh-theme-buxu",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "不虚 · 质肤 / Buxu Skin — eight color schemes for DSH with matching accent colors and reasoning-bar gradients, palette-aware conversation avatars, typography and elevation polish, and a settings page.",
   "license": "MIT",
+  "engines": {
+    "dsh": "^0.3.0-alpha.1"
+  },
   "type": "module",
   "main": "lib/index.js",
   "exports": {
