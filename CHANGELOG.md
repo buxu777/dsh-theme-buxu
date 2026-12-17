@@ -2,6 +2,44 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.14.0 — 自定义配色 + 默认炭金 + 浅色纸纹 v9（2026-12-16）
+
+发布前整理版：把 2026-12-15 晚之后工作区里已开发验证但未发布的改动并入 0.14.0，并清理发布阻断、死代码与过期文档。
+
+### 自定义配色（最多 6 套）
+
+- 客户端新增 `customPalettes` 配置（JSON 字符串数组，上限 8 KB，最多 6 套）；每项只存 `id`（`custom:<毫秒时间戳>`）、`name`（≤24 字）、`sidebar`（左侧菜单栏底色）、`bg`（内容区底色）、`accent`（强调色）四个可见字段。
+- `deriveCustomPaletteColors` 由 3 个主色自动推导整套 23 键色板：按 `bg` 相对亮度判定深浅，正文/次级/三级文字按对比度下限挑明度；`deriveSidebarTheme` / `sidebarThemeCss` 在侧栏独立底色时单独推导侧栏文字、悬停、选中、边框，与内容区解耦。
+- `_effortForAccent` 按强调色色相自动挑选推荐推理条；`_customPaperTileFor` 按底色亮度运行时生成 64px 纸纹（深浅分档）。
+- `palette` schema 接受 `custom:\d{1,16}`；`resolvePaletteColors` 缓存键纳入 `bgBase` 与配色强调色，原地改色即时生效。
+- 设置页「整体配色」下新增「自定义配色（n/6）」行：名称、左侧菜单栏、内容区、强调四个输入 + 使用 / 删除；当前正在使用的自定义配色不能删除。头部配色弹窗把「自定义（n）」组排在深色、浅色之前。
+- 自定义配色没有专属头像，按内容区深浅借用默认浅色/深色配色的头像。
+- 旧条目缺少 `sidebar` 字段时回落为与 `bg` 相同；解析失败或非法项逐项丢弃，不影响其余配置。
+
+### 默认配色改为炭金
+
+- 默认配色 `DEFAULT_PALETTE_ID` 从 `cloud2`（云白）改为 `tanjin`（炭金），`lib/index.js` 的 schema 默认值同步改为 `tanjin`；显式配置过 `palette` 的用户不受影响。
+- 设置页「整体配色」按深色在上、浅色在下渲染；头部弹窗保持「自定义 → 深色 → 浅色」。
+
+### 纸纹修订
+
+- 浅色 11 套的 64px 纸纹改用 FFT 高斯低通生成（sd 2.80，adj/sd ≈ 0.99），比 0.13.0 的 5.0 白噪更柔、更接近参考纸面；深色 7 套维持 v8 白噪（sd 2.3）。
+- 纸纹扩展到内容区底部输入位 `composerSeat`（`[data-composer-seat]::before` / `[class*='composerSeat']::before`）。
+
+### 发布整理与清理
+
+- `package.json`：version 0.13.0 → 0.14.0；description/keywords 改为 18 套配色、自定义配色、纸纹等实际能力；`files` 从目录级 `lib` 改为显式白名单（`lib/client.js`、`lib/index.js`、`lib/migrate.cjs`、`assets`、`locale`、`screenshots`、`icon.svg`、`cordis.patch.yml`、`README.md`、`CHANGELOG.md`、`LICENSE`、`screenshots.json`）。20 个 `lib/*.bak-*` 与根 `package.json.bak-*` 移出仓库归档，打包产物不再包含备份（`npm pack --dry-run`：16 个文件，packed 约 1.45 MB，unpacked 约 1.98 MB）。
+- 删除 `lib/client.js` 里无引用的死代码：16 个 `AVATAR_PERSON_*` 常量、`BUILTIN_AVATAR_USER`、`PalettePreview` 及其 `PREVIEW_W`/`PREVIEW_H`、`currentLabel()`、`sectionStyle`/`titleStyle`/`subtitleStyle`、`effectiveAccent()`；`AVATAR_PERSON_BY_PALETTE` 更名为 `AVATAR_BY_PALETTE`（内容一直是 `AVATAR_SUN_*`）。
+- `lib/index.js`：schema `effortGradient` 默认值由 `blueramp` 改为 `ember`，与客户端 `DEFAULT_EFFORT_GRADIENT` 对齐；清理「头像印章/人形」「内置狗狗图」「精简为 4 套」「accent 由用户手动设置」等过期字段注释，并给 `accentUserSet` / `avatarShape` / `avatarRing` / `contractGuard` 补上 `@deprecated` 说明；保留全部字段以兼容旧配置。
+- 清理 `lib/client.js` 中「八套/六套」「契约探针」「PalettePreview」「32 个键」等过期注释。
+- `README.md` 重写为 0.14.0 实际功能；`locale/zh.json`、`locale/en.json`、`market/buxu777__dsh-theme-buxu.yml` 文案统一改为 18 套配色 / 自定义配色 / 纸纹 / 默认炭金。
+- `LICENSE`：删除已不适用的 heroicons 第三方素材声明（0.13.0 起内置用户头像已是每套配色一张的太阳镜笑脸，代码里不再含 heroicons 图形或 path）。
+- 截图：`screenshots/01-slate.png`（旧石墨配色、旧「我」字头像、含个人使用痕迹）移除，换成三张裁剪过的匿名截图 `01-tanjin.png`、`02-settings.png`、`03-custom-palette.png`，`screenshots.json` 同步更新。`01-tanjin.png`、`03-custom-palette.png` 来自 2026-12-15 的界面实拍，`02-settings.png` 来自 2026-12-16 的设置页；三张均已裁掉左侧栏中的账号名与右下角第三方积分挂件。
+
+### 0.13.0 记录勘误
+
+0.13.0 的 CHANGELOG 写的是「头像印章/人形双形态重做」「heroicons 人形头像」，但该版本实际发布的代码已是每套配色一张的太阳镜笑脸（`AVATAR_SUN_*`，36 处引用），`hiddenPalettes` / `deletedPalettes` 也已在 0.13.0 入库，而非本版新增。以本版 0.14.0 的说明与仓库代码为准。
+
 ## 0.13.0 — 头像印章/人形重做 + 回退按钮迁移官方槽 + 换肤提速（2026-12-15）
 
 ### 回退按钮迁移官方 user-actions 槽 + engines.dsh 声明（2026-12-15）

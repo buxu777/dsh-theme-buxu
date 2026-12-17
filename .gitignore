@@ -1,6 +1,7 @@
 # 不虚 · 质肤 —— git 忽略规则
-# 原则：只把「发布所需的 11 个文件」纳入版本控制；内部文档、临时脚本、
-# 版本备份、归档草稿一律留在工作区，不进 git、不进 npm 包。
+# 原则：只把发布所需文件纳入版本控制（lib 三个脚本、assets、locale、截图、
+# README/CHANGELOG/LICENSE、package.json、cordis.patch.yml、icon、market）；
+# 内部文档、临时脚本、版本备份、归档草稿一律留在工作区，不进 git、不进 npm 包。
 
 # ---- 内部文档（仅供本会话/维护者，非发布物）----
 HANDOFF.md
@@ -35,8 +36,9 @@ pnpm-lock.yaml
 yarn.lock
 .npmrc
 
-# 说明：npm 发布内容由 package.json 的 files 白名单决定（lib/assets/locale/
-# icon.svg/cordis.patch.yml/README.md/LICENSE），.gitignore 只管 git。
+# 说明：npm 发布内容由 package.json 的 files 白名单决定（lib 三个脚本、
+# assets / locale / screenshots、icon.svg、cordis.patch.yml、README.md、
+# CHANGELOG.md、LICENSE、screenshots.json），.gitignore 只管 git。
 
 # ---- 版本备份（历代 .bak，绝不入库）----
 *.bak-*

@@ -1,7 +1,7 @@
 {
   "name": "dsh-theme-buxu",
-  "version": "0.13.0",
-  "description": "不虚 · 质肤 / Buxu Skin — eight color schemes for DSH with matching accent colors and reasoning-bar gradients, palette-aware conversation avatars, typography and elevation polish, and a settings page.",
+  "version": "0.14.0",
+  "description": "不虚 · 质肤 / Buxu Skin — 18 color schemes for DSH (default: charcoal gold) with matching accent colors, reasoning-bar gradients, up to 6 custom palettes, paper-grain texture, glass depth, palette-aware conversation avatars, typography polish and session tools, all adjustable from a settings page.",
   "license": "MIT",
   "engines": {
     "dsh": "^0.3.0-alpha.1"
@@ -16,13 +16,18 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "lib",
+    "lib/client.js",
+    "lib/index.js",
+    "lib/migrate.cjs",
     "assets",
     "locale",
+    "screenshots",
     "icon.svg",
     "cordis.patch.yml",
     "README.md",
-    "LICENSE"
+    "CHANGELOG.md",
+    "LICENSE",
+    "screenshots.json"
   ],
   "keywords": [
     "deepseek-harness",
@@ -32,7 +37,10 @@
     "skin",
     "buxu",
     "personalization",
-    "avatar"
+    "avatar",
+    "palette",
+    "custom-palette",
+    "paper-texture"
   ],
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
