@@ -176,6 +176,7 @@ dsh plugin --profile desktop remove dsh-theme-buxu
 ## 兼容性
 
 - `engines.dsh`: `^0.3.0-alpha.1`（在 DSH 0.3.0-rc.2 上开发与验证；rc.3 / rc.4 上完成运行时复核：插件加载、6 个官方槽占位与配置 schema 均正常）。
+- 插件引用的 `--dsw-*` token 已对 DSH 0.3.0-rc.4 客户端包逐项核对：不存在的旧变量名已替换为官方 `--dsw-alias-state-error-primary`，错误边界面板完全使用写死颜色（不依赖 token）。
 - 主题 token 通过官方 `--dsw-alias-*` 注入；会话按钮使用官方槽（`conversation.chat.user-actions`、`conversation.session.header.utilities`、`sidebar.session.row.leading`、`sidebar.panellist`、`sidebar.footer.action`、`settings.section`）。
 - 无网络请求、无遥测；除回退 marker 与会话转移外不写会话数据。
 
@@ -185,6 +186,7 @@ dsh plugin --profile desktop remove dsh-theme-buxu
 - 新增一套内置配色需要同步三处：`lib/client.js` 的 `PALETTES`、`paletteOrder()` 的 `preferred` 顺序、`lib/index.js` 的 `PALETTE_IDS`；若要随包提供头像，再加 `AVATAR_SUN_<ID>` 并登记到 `AVATAR_BY_PALETTE`，同时补 `PAPER_TILES` 纸纹。
 - 推理条渐变表 `EFFORT_GRADIENTS`，新 id 需同时加入 `lib/index.js` 的 `EFFORT_GRADIENT_IDS`。
 - 几何与滑块默认值由客户端 `GEO` 和 `lib/index.js` 的 schema 两处声明，需保持一致（`node --check` 之外请核对）。
+- 运行时内存缓存有上限：`_paletteColorCache` 256 条 LRU、`_customPaperTileCache` 64 条 FIFO（防止长时间调色/换肤时无界增长）。
 
 ## 设计原则
 

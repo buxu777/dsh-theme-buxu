@@ -2,6 +2,27 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.16.0 — 错误态改用官方 token + 缓存上限（2026-12-18）
+
+0.15.0 之后的维护性优化，不改变任何界面行为。
+
+### 修复：3 个不存在的官方 CSS 变量
+
+- 逐项核对插件引用的 102 个 \`--dsw-*\` 变量：\`--dsw-alias-state-error-border\`、\`--dsw-alias-state-error-label\`、\`--dsw-alias-state-error-bg\`、\`--dsw-specific-sidebar-nav-item-hover\` 在 DSH 0.3.0-rc.4 客户端包中都不存在（0 处定义）。
+- 「彻底删除」按钮（隐藏区）的边框与文字改用实际存在的官方语义 token \`--dsw-alias-state-error-primary\`（fallback 颜色不变）。
+- 「不虚 · 质肤 渲染出错」错误边界面板按注释本意完全写死颜色，不再依赖任何 \`--dsw-*\` 变量：边框 \`#B4232C\`、底色 \`rgba(180,35,44,0.08)\`、文字 \`light-dark(#D9505A, #FF8A8A)\`（浅色用深红/深色用亮红；浏览器不支持 light-dark 时退回深色档红）。
+- \`--dsw-specific-sidebar-nav-item-hover\` 只在注释里（说明官方 0.2.2 起已删），无代码引用。
+
+### 内存缓存上限
+
+- \`_customPaperTileCache\`：以 \`bg|accent\` 为键，自定义配色可原地无限改色，此前无上限；新增 64 条上限，超出时淘汰最旧（FIFO）。
+- \`_paletteColorCache\`：此前注释称「输入不变缓存上限 = 配色数 × 偏好组合」，实际未设上限；新增 256 条 LRU（命中时移到末尾，超出淘汰最旧）。
+
+### 未改动的已知低优先项
+
+- \`accentOwnedByUser\` 仍只有定义 + 注释引用（保留以兼容旧测试/阅读）。
+- 兼容字段 \`accentUserSet\` / \`avatarShape\` / \`avatarRing\` / \`contractGuard\` / 5 个旧几何字段仍保留 schema 不生效（README 已如实列出）。
+
 ## 0.15.0 — 浅色纸纹 v10 + 头部色板徽章 + 配色弹窗紧凑重做（2026-12-18）
 
 把 2026-12-17 工作区里已完成并验证的界面改动正式发布（0.14.0 之后的未提交部分）。
