@@ -2,6 +2,29 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.17.1 — 推理条刻度改圆点 + 旋钮去黑边（2026-12-18）
+
+用户对照 Codex 截图反馈：刻度竖线在深色菜单里像分割线、旋钮右侧「黑头」难看。0.17.0 发布后的视觉修正。
+
+### 刻度：1px 贯通竖线 → 3px 小圆点
+
+- 基础样式 `[data-buxu-effort-tick]`：4px 灰点 → 3px 半透明白点（rgba(255,255,255,0.62)）+ 0 0 2px 深色投影；激活档位变纯白 #FFFFFF。
+- 「材质与刻度」开关（effortParticles）里的强化块同步改：不再用 `height:100%; width:1px; border-radius:0` 的竖线，改为 3px 圆点 + `transform: translate(-50%,-50%)`；深色主题下不再替换成 24% 白线。
+- 档位仍是 4 个点均分（由 refreshTicks 按真实档位数生成），当前档位点更亮。
+
+### 旋钮：去掉 2px 黑描边与中心竖线标记
+
+- 基础 `[data-buxu-effort-knob]`：`border: 2px solid rgba(0,0,0,.42)` 删除，改成纯白实心圆 + `0 2px 6px rgba(0,0,0,.42)` 柔和投影；hover 投影略放大。
+- 删除 `[data-buxu-effort-knob]::after` 中心竖线标记（原 2026-12-08 用来表达“正压在刻度上”，视觉上像黑头）；现在由「圆点变亮 + 位置」表达档位。
+- 删除不再使用的 `knobMark` 常量与 `--buxu-effort-knob-mark` CSS 变量。
+- 激活档位的 `--buxu-effort-on-fg` 变量仍保留（用于刻度/knob 填充的对比计算）。
+
+### 验证
+
+- `node --check` 三文件 exit 0；keys 36==36；consistency、render(446)、custom、glass 58/58、avatar 8/8、test_fx ALL PASS 全 exit 0。
+- 离线 headless Edge 预览确认：刻度只见小圆点，旋钮为白圆带柔影、无黑边无中心线。
+- 未在 DSH 真机菜单内验证。
+
 ## 0.17.0 — 推理等级强度条：Codex 风格星尘粒子动效（2026-12-18）
 
 ### 新功能：星尘粒子动效（effortParticleFx，默认开）
