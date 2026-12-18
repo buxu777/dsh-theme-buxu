@@ -1,7 +1,10 @@
 {
   "screenshots": [
-    "screenshots/01-tanjin.png",
-    "screenshots/02-settings.png",
-    "screenshots/03-custom-palette.png"
+    "screenshots/01-palettes.png",
+    "screenshots/02-settings-graphite.png",
+    "screenshots/03-effort-gradients.png",
+    "screenshots/04-effort-menu.png",
+    "screenshots/05-settings-avatars.png",
+    "screenshots/06-chat-tanjin.png"
   ]
 }
