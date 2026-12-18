@@ -142,7 +142,7 @@ dsh plugin --profile desktop add github:buxu777/dsh-theme-buxu
 或从 Release 的 tgz 安装：
 
 ```sh
-dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.17.4/dsh-theme-buxu-0.17.4.tgz
+dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.17.5/dsh-theme-buxu-0.17.5.tgz
 ```
 
 从本地目录安装：
