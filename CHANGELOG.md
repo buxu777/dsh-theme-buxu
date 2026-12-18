@@ -2,6 +2,33 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.17.0 — 推理等级强度条：Codex 风格星尘粒子动效（2026-12-18）
+
+### 新功能：星尘粒子动效（effortParticleFx，默认开）
+
+- 模型菜单「推理等级」滑条的填充区内新增 22 颗星尘粒子（3px 圆点 + 柔和光晕）：CSS `transform` / `opacity` 动画全部走合成层，不触发布局重排；DOM 在 `buildSlider` 一次性 `innerHTML` 生成，之后只改属性与 `Animation.playbackRate`，无逐帧样式写入。
+- 能量随档位：`effortFxEnergyFor(pct)`：≤1/3 为 0（隐藏）、2/3 约 0.5、满档 1；`effortFxSpeedFor(pct)`：0.55× ~ 2×，按位置线性变化；只改 `playbackRate`、duration/delay 不变，来回拖动不会让粒子回退。
+- 相位用黄金比低差异序列（`(i+1)×φ % 1`），高度用确定性哈希槽位并与相位排名解耦（实测高度-相位相关系数 -0.11），每颗亮度/大小由哈希决定。
+- 星云辉光 + 45% 宽扫光随能量渐显；扫光只在能量 ≥ 0.15 且开关打开时运行。
+- 粒子层挂在填充区（`[data-buxu-effort-fill]`）内部、随填充宽度裁切：填充越短可见星越少，不会跑到未填充段。
+- 开关：设置页「推理强度条配色 → 星尘粒子动效」，与「推理条材质与刻度」独立；默认开。关闭后动画 `paused`、`opacity: 0`，无开销。
+- `prefers-reduced-motion: reduce` 时隐藏扫光、保留星尘（与参考实现一致；开关本身默认开，用户可关闭）。
+- 新增 schema 字段 `effortParticleFx`（boolean，default true），`DEFAULTS_FOR_UI` 同步（36 个键），`themeInputSignature` 与 `applyLocalVisualPatch` 的 VISUAL 白名单已加入该字段（开关无需 Host 重载即可即时生效）。
+
+### 文件变化
+
+- `lib/client.js`：新增 `effortFxHash01` / `effortFxStarLayout` / `effortFxStarDelay` / `effortFxEnergyFor` / `effortFxSpeedFor` / `EFFORT_FX_STAR_MARKUP` / `effortFxSvgCss`；`buildCss` 追加 `effortFxSvgCss()`；`buildSlider` 的 `setPos` / 同步 / `subscribeSettings` 接入 `updateFx`；`DEFAULTS_FOR_UI` 注释更新为 36 个键。
+- `lib/index.js`：`BuxuSettingsFields` 新增 `effortParticleFx`。
+- `README.md`：推理强度条配色下补充星尘粒子说明。
+- `package.json`：版本 0.16.0 → 0.17.0。
+
+### 验证
+
+- `node --check` 三文件 exit 0；`keys.cjs` schema 36 == DEFAULTS_FOR_UI 36（missing/extra 均为空）；`consistency.cjs` exit 0；`_qa_render_page.cjs` 446 元素无异常；`test_custom_palette.mjs`、`_qa_glass.cjs` 58/58、`_qa_avatar_perpalette.cjs` 8/8 全 exit 0。
+- `test_fx.cjs`：22 颗星、y 8~92 且 22 个不同槽位、|corr| < 0.35、能量 0/33→0、66.7→0.5、100→1、速度 0.55/1/2、22 颗 dot、delay ∈ [-2,0]、markup 含 glow+sweep。
+- 离线预览（headless Edge 截图）：位置 8%/35% 无星、55% 起出现星点、85%/100% 最密并可看到扫光。
+- 未在 DSH 真机菜单内验证（无 CDP 自动化），需 F5 后在模型菜单里目测确认。
+
 ## 0.16.0 — 错误态改用官方 token + 缓存上限（2026-12-18）
 
 0.15.0 之后的维护性优化，不改变任何界面行为。
