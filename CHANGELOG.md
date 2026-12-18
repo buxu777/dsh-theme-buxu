@@ -2,6 +2,32 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.17.3 — Codex 蓝紫渐变 + 星尘跟随渐变取色（2026-12-18）
+
+用户选中「整条改成 Codex 蓝→紫渐变」：预置新增 `codex`，炭金默认从 `inferno`（橙）切到 `codex`（蓝紫），星尘颜色不再固定暖白、改由当前渐变色自动推导。
+
+### 新增预置 `codex`（Codex 蓝紫）
+
+- 色标按用户 Codex 参考图逐点采样后拟合：`#3D82F2 0%, #6A6FEA 34%, #9367E0 67%, #A351E6 100%`（起点亮蓝 → 34% 蓝紫 → 67% 紫 → 满档亮紫，与参考图 0%/34%/67%/100% 采样 #2F74EA/#5268D6/#A574CB/#904FDD 同相）。
+- 位于 EFFORT_GRADIENTS 首位（设置页预设卡第一张）；`lib/index.js` 的 `EFFORT_GRADIENT_IDS` 白名单同步加入 `codex`（17 个内置 + custom，防 Host schema 拒收）。
+- `tanjin`（质肤·炭金，默认配色）的推荐 `effort` 从 `inferno` → `codex`；其余 17 套配色推荐值不变。
+
+### 老配置迁移：无 effortUserSet 的旧默认 inferno 不锁死
+
+- `migrateLegacyEffortOwnership`：配置里没有 `effortUserSet` 标记、值仍是旧炭金默认 `inferno` 时返回 null（视为「跟随配色」，随新推荐切换成 codex）；显式 `effortUserSet: true` 或其它值一律不动。用户手动选过烈焰且已标记的配置保持烈焰。
+- 说明：用户当前 profile 的 `cordis.patch.yml` 未写 effortUserSet，若 Host 现场快照仍带 inferno 且字段缺失，迁移逻辑会把它判为跟随 → 自动变蓝紫；若旧快照已带 effortUserSet=true 则需在设置页手动点「Codex 蓝紫」。
+
+### 星尘/光晕颜色跟随渐变
+
+- `effortGradientCss` 计算 `fxTint`：取当前渐变色标首尾两色的中点，混白 62% 得星点色 `--buxu-fx-dot`，中点原色得光晕 `--buxu-fx-glow`（alpha .62）；无有效色标时为 null → 回落到基础 CSS 的暖白。
+- `.buxu-fx-dot` 的 background/box-shadow 改用这两个变量：Codex 蓝紫条 → `#C9C6F8` 冷白星点 + `rgba(112,106,236,.62)` 蓝紫光晕；余烬/烈焰橙条 → `#F0D1C0` 暖白 + 橙光晕；紫焰 → `#D5CDE6` + 紫光晕。
+- 星云辉光与扫光保持柔白，不改色。
+
+### 验证
+
+- `node --check` 三文件 exit 0；keys 36==36；consistency：gradients client 18 == index 18，sameSet true；render 446 无异常；test_fx ALL PASS；glass 58/58；avatar 8/8；custom exit 0。
+- 离线 headless Edge 预览（Codex 蓝紫渐变 + 实际 tint 变量）：8%/35% 无星、55% 起星尘、100% 为冷白星尘 + 满弧白旋钮，颜色与参考图同相。
+
 ## 0.17.2 — 推理条旋钮完整圆 + 刻度内缩 + 星尘柔化（2026-12-18）
 
 用户截图反馈 0.17.1 的 Max 档「还是不太好看」：旋钮在最右端被轨道 overflow 裁成半圆（白半圆贴边），星尘点太大太亮像噪点。本版针对这三点。
