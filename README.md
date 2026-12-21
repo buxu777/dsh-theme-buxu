@@ -153,13 +153,15 @@ Windows 桌面标题栏右侧（「应用 / 编辑」同一行、窗口按钮左
 
 本插件同时发布在 [npm](https://www.npmjs.com/package/dsh-theme-buxu)（包名 `dsh-theme-buxu`）与 GitHub。
 
+插件图标是用户提供的「墨镜笑脸」：黄底、黑色墨镜与微笑，180×180 圆角 PNG（`assets/icon-180.png`），在 DSH 已安装插件列表、插件详情页和 awesome-dsh-plugin 市场条目的 `icon` 处显示。
+
 命令行从 npm 安装（或升级）：
 
 ```sh
 dsh plugin --profile desktop add dsh-theme-buxu
 ```
 
-> 注：`dsh plugin add` 走 pnpm；据 awesome-dsh-plugin 的贡献指南，pnpm 11 可能暂时解析到发布超过 24 小时的版本。刚发版后急着要新版，请直接用下面的 GitHub / Release 安装方式，或显式写 `dsh-theme-buxu@0.18.0`。
+> 注：`dsh plugin add` 走 pnpm；据 awesome-dsh-plugin 的贡献指南，pnpm 11 可能暂时解析到发布超过 24 小时的版本。刚发版后急着要新版，请直接用下面的 GitHub / Release 安装方式，或显式写 `dsh-theme-buxu@0.18.1`。
 
 命令行从 GitHub 安装：
 
@@ -170,7 +172,7 @@ dsh plugin --profile desktop add github:buxu777/dsh-theme-buxu
 或从 Release 的 tgz 安装：
 
 ```sh
-dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.18.0/dsh-theme-buxu-0.18.0.tgz
+dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.18.1/dsh-theme-buxu-0.18.1.tgz
 ```
 
 从本地目录安装：

@@ -1,6 +1,6 @@
 {
   "name": "dsh-theme-buxu",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "description": "不虚 · 质肤 / Buxu Skin — 18 color schemes for DSH (default: charcoal gold) with matching accent colors, reasoning-bar gradients, up to 6 custom palettes, paper-grain texture, glass depth, palette-aware conversation avatars, typography polish and session tools, all adjustable from a settings page.",
   "license": "MIT",
   "engines": {
@@ -12,7 +12,7 @@
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg",
+    "./icon": "./assets/icon-180.png",
     "./package.json": "./package.json"
   },
   "files": [
@@ -25,7 +25,6 @@
     "locale",
     "screenshots",
     "demo.gif",
-    "icon.svg",
     "cordis.patch.yml",
     "README.md",
     "CHANGELOG.md",
