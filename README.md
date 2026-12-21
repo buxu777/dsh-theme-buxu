@@ -2,7 +2,7 @@
 
 给 DeepSeek Harness 换一身有质感的皮。
 
-**18 套成体系配色**（默认炭金，另有石墨、云白等），**纸纹、透视玻璃、对话头像与推理强度条随配色一起变**：推理条自带 Codex 风格星尘粒子；还能自定义配色、隐藏/删除不要的配色，并用上回退、标记、归档、迁移工作区等会话工具。
+**18 套成体系配色**（默认炭金，另有石墨、云白等），**纸纹、透视玻璃、对话头像与推理强度条随配色一起变**：推理条自带 Codex 风格星尘粒子；还能自定义配色、隐藏/删除不要的配色，并用上回退、标记、归档、迁移工作区等会话工具。Windows 桌面标题栏里还藏着一枚自己的余额小笺——**「余笺」**：DeepSeek 余额、今日用度估算与峰谷尺，点开是一张带纸纹的明细笺。
 
 ![三套配色循环与推理条星尘演示：炭金 → 石墨 → 云白](demo.gif)
 
@@ -15,6 +15,7 @@
 - **有手感的质感**。深色细密白噪纸纹、浅色同色相双尺度颗粒；深色下侧栏、输入卡、右键菜单还可开启「柔和 / 完整」两档玻璃透视；文字对比度始终守住可读下限。
 - **长成你想要的样子**。最多 6 套自定义配色（只填侧栏、内容区、强调三个颜色，其余自动推导）；不喜欢的配色可隐藏或彻底删除；头像可上传、拖动裁剪并记住最近 3 张。
 - **主题之外还管顺手**。用户消息旁一键回退并放回输入框、侧栏待办/重要标记、会话转移到工作区、已归档会话面板、刷新页面/重启应用。全部是可选功能，不点不生效。
+- **余额写在标题栏里，但不像「余额插件」**。Windows 标题栏右侧多一枚钱袋（默认金色；也可换金币 / 线描钱袋 / 余印）：余额、今日用度、当前峰谷；点开是带纸纹、钤印水印与落款的「余笺」明细卡，含充值 / 赠金拆分、按模型明细和一把峰谷尺。跟随配色走，不用通用药丸框。
 
 ## 看看它长什么样
 
@@ -123,15 +124,42 @@
 - **已归档**：侧栏底部「已归档」面板，支持搜索、恢复、重命名、分叉会话、复制 Session ID、恢复并打开。
 - **刷新页面 / 重启应用**：会话头部右上角按钮。刷新只重载渲染层；重启会关闭并重新启动整个 DSH 应用（需重新加载 Host 半时用）。
 
+## 标题栏 · 余笺
+
+Windows 桌面标题栏右侧（「应用 / 编辑」同一行、窗口按钮左边）常驻一枚图标与两段读数：`余额 ¥xx.xx`、`今日 ≈ ¥x.xx`、`● 峰期 / 谷期`。点开是一张带纸纹、印章水印与「不虚 · 质肤」落款的明细笺。
+
+![炭金配色下标题栏右侧的余笺：金色钱袋 + 余额 ¥7.81 + 今日 ≈ ¥5.04 + 谷期](screenshots/07-yujian-slip.png)
+
+![点开后是一张带纸纹的余笺：余额拆分、今日用度估算、按模型明细与 24 小时峰谷尺](screenshots/08-yujian-open.png)
+
+- **图标**：默认是**金色钱袋**（用户提供的图片，原图自带透明底；去掉透明边后按 96px 高 Lanczos 重采样、内嵌为 data URI，不依赖外部文件）；设置里还能一键换「金币」（Phosphor Icons `coins-fill`，MIT）、「线描钱袋」（Tabler Icons `moneybag`，MIT）或原版「余」字印。徽章和明细卡标题同步换图；金币 / 线袋 / 余印走配色强调色（浅色主题自动加深），钱袋图保留原色并带一层很轻的投影。
+
+- **余额**：与 DSH「设置 → 账户」同源的账号钱包（充值 + 赠金拆分）。显示按分向下取整，与 DSH 账户页的 `formatBalance` 一致——宁少一分，不多一分。未登录或账号接口不可用时，回退读取 `DEEPSEEK_API_KEY` 的 `/user/balance`；都拿不到时不显示。
+- **今日用度（估算）**：用 Host-only 的 DeepSeek 账号会话读取当天全账号用量，按小时桶的北京时间峰 / 谷档与官方人民币价目表估算；展示请求数、缓存命中 / 未命中 / 输出 tokens，可展开「按模型明细」。有未定价模型时显示 `≥` 并列出未计入的模型，不假装算全；最终以平台账单为准。
+- **峰谷尺**：一条 24 小时刻度尺标出 09:00–12:00、14:00–18:00 两段峰时与当前位置，显示当前峰 / 谷、下次切换时间与倒计时。工作日两段峰时；周末及法定节假日全天谷价（调休上班的周末仍按周末谷价）。内置 2026–2027 年放假日期表。
+- **刷新与失败态**：每 60 秒自动刷新；页面重新可见时刷新；点「刷新」立即拉取。首屏没读完前不显示（不闪 `0`）；取不到时显示 `--`，不拿 0 冒充余额；刷新失败保留上次读数并标「未更新」；跨到新的北京自然日后不沿用前一天的用度。未登录 DeepSeek 账号且没有可用的 Key 时，整枚小笺自动隐藏。
+- **只读与隐私**：凭据只在 Host 进程内使用；浏览器只收到清洗后的金额、token 汇总与公开日历。不写文件、不打印日志、无遥测。路由为同源 `/dsh-theme-buxu/yujian.json`（GET 读缓存，POST 强制刷新），沿用 DSH `webServer` 的默认认证准入。明细里的「用量明细 / 去充值」链接来自 DSH 的账号链接。
+- **位置与姿态**：只在 Windows 桌面（`html[data-windows-titlebar]`）出现；浏览器 / macOS 不显示。收起态没有外框，只有 hover / 展开时才浮出墨底与笔锋下划线；挂在 `shell.overlay` 上（与「已归档」面板同层），不修改官方标题栏。使用 DSH 语义 token 与质肤自己的 `--buxu-*` 变量，18 套配色与深浅自动适配。
+- **局限**：官方没有标题栏专属插槽，小笺固定在 `top: 6px; right: 146px`（全屏时 `right: 20px`）；DSH 若改标题栏高度或原生按钮宽度，需要复核这两个值。今日用度依赖平台用量端点（不是长期承诺的公开 API），官方改版时可能失效并显示「未更新」。内置价目与节假日表需要随官方更新（见 `lib/yujian.js`）。
+
 ## 设置页
 
-- 注册在 DSH 官方 `settings.section` 槽（id `dsh-theme-buxu`），共 6 个分区：主题总开关、整体配色、推理强度条配色、布局与尺寸、对话头像、高级（重绘、恢复全部默认）。
+- 注册在 DSH 官方 `settings.section` 槽（id `dsh-theme-buxu`），共 7 个分区：主题总开关、整体配色、推理强度条配色、布局与尺寸、对话头像、标题栏 · 余笺、高级（重绘、恢复全部默认）。
 - 可调几何：侧栏宽度 264–420 px、侧栏行高 24–40 px、内容列最大宽度 680–1600 px、内容列跟随窗口缩放。
-- 「恢复全部默认」重置主题、配色、几何、推理条与自定义头像（含自定义配色 / 隐藏 / 删除列表）。
+- 「标题栏 · 余笺」有一个总开关（默认开）和图标四选（金色钱袋 / 金币 / 线描钱袋 / 余印，默认金色钱袋）；关闭后小笺立即消失，也不会再发起余笺请求。
+- 「恢复全部默认」重置主题、配色、几何、推理条、自定义头像与余笺开关 / 图标（含自定义配色 / 隐藏 / 删除列表）。
 
 ## 安装
 
-本插件通过 GitHub 分发（npm 上没有同名包）。
+本插件同时发布在 [npm](https://www.npmjs.com/package/dsh-theme-buxu)（包名 `dsh-theme-buxu`）与 GitHub。
+
+命令行从 npm 安装（或升级）：
+
+```sh
+dsh plugin --profile desktop add dsh-theme-buxu
+```
+
+> 注：`dsh plugin add` 走 pnpm；据 awesome-dsh-plugin 的贡献指南，pnpm 11 可能暂时解析到发布超过 24 小时的版本。刚发版后急着要新版，请直接用下面的 GitHub / Release 安装方式，或显式写 `dsh-theme-buxu@0.18.0`。
 
 命令行从 GitHub 安装：
 
@@ -142,7 +170,7 @@ dsh plugin --profile desktop add github:buxu777/dsh-theme-buxu
 或从 Release 的 tgz 安装：
 
 ```sh
-dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.17.5/dsh-theme-buxu-0.17.5.tgz
+dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.18.0/dsh-theme-buxu-0.18.0.tgz
 ```
 
 从本地目录安装：
@@ -174,7 +202,7 @@ dsh plugin --profile desktop remove dsh-theme-buxu
 **不做什么**
 
 - 不自动执行，没有定时器、启动钩子或后台任务会触发。
-- 不联网，不上传任何数据；插件代码里没有任何网络请求。
+- 重启功能本身不联网、不上传任何数据，不发起网络请求（「余笺」的只读账户查询是独立功能，见上文）。
 - 不修改 `cordis.patch.yml`（配置只通过官方 `configForms` 写入），除你主动触发的操作外不改动会话数据。
 
 ## 环境变量（冷重启 / 转移）
@@ -194,14 +222,17 @@ dsh plugin --profile desktop remove dsh-theme-buxu
 - 客户端采用乐观预览 + Host 校验 + 失败回读；配置不可用时显示「临时预览」，不承诺重启后保留。
 - 配置里与配色相关的 JSON 字符串字段：`customPalettes`（自定义配色定义）、`hiddenPalettes`（隐藏）、`deletedPalettes`（彻底删除）、`sessionMarks`（会话标记）、`effortUserPresets`（推理条预设）、头像历史。均为纯文本 JSON，解析失败时逐项丢弃，不影响其余功能。
 - 兼容保留但已不生效的字段：`accent` / `accentUserSet`（强调色现由配色决定）、`avatarShape` / `avatarRing`（头像无形态切换与外框）、`panelRadius` / `panelGutter` / `topStrip` / `toolbarHeight` / `bubbleRadius`（旧几何层已剥离）、`contractGuard`（降级探针已删除）。保留它们只为老配置不解析失败。
+- `yujianEnabled`：标题栏「余笺」开关（默认 `true`）；改它不会触发当前值丢失，由 configForms 持久化。
+- `yujianIcon`：标题栏「余笺」图标（`bag` 默认 / `coins` / `line` / `seal`）；同样由 configForms 持久化，非法值回落 `bag`。
 - 本地 `localStorage` 仅用于一次性迁移旧版头像与配色兜底备份，不写远程存储。
 
 ## 兼容性
 
 - `engines.dsh`: `^0.3.0-alpha.1`（在 DSH 0.3.0-rc.2 上开发与验证；rc.3 / rc.4 上完成运行时复核：插件加载、6 个官方槽占位与配置 schema 均正常）。
 - 插件引用的 `--dsw-*` token 已对 DSH 0.3.0-rc.4 客户端包逐项核对：不存在的旧变量名已替换为官方 `--dsw-alias-state-error-primary`，错误边界面板完全使用写死颜色（不依赖 token）。
-- 主题 token 通过官方 `--dsw-alias-*` 注入；会话按钮使用官方槽（`conversation.chat.user-actions`、`conversation.session.header.utilities`、`sidebar.session.row.leading`、`sidebar.panellist`、`sidebar.footer.action`、`settings.section`）。
-- 无网络请求、无遥测；除回退 marker 与会话转移外不写会话数据。
+- 主题 token 通过官方 `--dsw-alias-*` 注入；会话按钮使用官方槽（`conversation.chat.user-actions`、`conversation.session.header.utilities`、`sidebar.session.row.leading`、`sidebar.panellist`、`sidebar.footer.action`、`shell.overlay`、`settings.section`）。
+- 标题栏「余笺」通过可选的 `ctx.inject(['webServer', 'deepseekAccount'])` 挂载；缺少任一服务（如非 Web profile）时静默不挂载，主题和其它功能照常。DSH 0.3.0-rc.4 上已实测余额 / 今日用度 / 峰谷 / 刷新 / 开关 / 深浅配色。
+- 主题本身不联网、无遥测；只有「余笺」在 Host 侧只读访问 DeepSeek 账号 / 平台用量接口（以及可选的 `DEEPSEEK_API_KEY` 余额回退）。除回退 marker 与会话转移外，不写任何数据（余笺纯只读）。
 
 ## 扩展
 
@@ -210,6 +241,7 @@ dsh plugin --profile desktop remove dsh-theme-buxu
 - 推理条渐变表 `EFFORT_GRADIENTS`，新 id 需同时加入 `lib/index.js` 的 `EFFORT_GRADIENT_IDS`。
 - 几何与滑块默认值由客户端 `GEO` 和 `lib/index.js` 的 schema 两处声明，需保持一致（`node --check` 之外请核对）。
 - 运行时内存缓存有上限：`_paletteColorCache` 256 条 LRU、`_customPaperTileCache` 64 条 FIFO（防止长时间调色/换肤时无界增长）。
+- 标题栏「余笺」：纯逻辑在 `lib/yujian.js`（峰谷 / 节假日 / 价目 / 用量折叠 / 钱包归一）；Host 路由与缓存、失败保留在 `lib/yujian-host.js`；界面在 `lib/client.js` 的「标题栏余笺」段。改价改 `YJ_PRICE_TABLE`；新年放假安排改 `YJ_HOLIDAYS_<年份>`（同时更新 `YJ_DEFAULT_HOLIDAYS`）。
 
 ## 设计原则
 
@@ -217,7 +249,7 @@ dsh plugin --profile desktop remove dsh-theme-buxu
 2. **成套**：配色决定强调色与推荐推理条，切换后整题一致。
 3. **文字可读优先**：正文颜色不随强调色漂移；自定义配色自动保证对比度下限。
 4. **功能语义色稳定**：待办蓝、重要橙不随主题变色，只按深浅分档。
-5. **零网络、零遥测**。
+5. **无遥测；只读联网**：主题与其余功能零网络；只有标题栏「余笺」对 DeepSeek 官方账号 / 用量接口做只读查询，不写、不上传。
 
 ## 许可证
 
