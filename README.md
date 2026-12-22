@@ -8,6 +8,8 @@
 
 ![不虚·质肤：炭金、石墨、云白三套配色](screenshots/01-palettes.png)
 
+![欢迎使用不虚·质肤：蓝调开场海报、墨镜笑脸头像与对话开场](screenshots/02-welcome-intro.png)
+
 ## 为什么装它
 
 - **换肤不是换一张背景**。每套配色自带强调色、推荐推理条与专属对话头像，切换后侧栏、输入卡、气泡、按钮整题一致。
@@ -19,13 +21,11 @@
 
 ## 看看它长什么样
 
-![石墨配色的设置页：整体配色、灰阶与质感](screenshots/02-settings-graphite.png)
+![石墨配色的设置页：整体配色、灰阶与质感](screenshots/03-settings-graphite.png)
 
-![推理强度条配色：17 种预设渐变、星尘粒子动效](screenshots/03-effort-gradients.png)
+![推理强度条配色：17 种预设渐变、星尘粒子动效](screenshots/04-effort-gradients.png)
 
-![模型菜单里的推理等级滑块：DeepSeek-V4.1-Flash 下拉项下，Codex 蓝紫渐变 + 星尘粒子 + 旋钮](screenshots/04-effort-menu.png)
-
-![对话头像：内置头像与自定义上传](screenshots/05-settings-avatars.png)
+![模型菜单里的推理等级滑块：DeepSeek-V4.1-Flash 下拉项下，Codex 蓝紫渐变 + 星尘粒子 + 旋钮](screenshots/05-effort-menu.png)
 
 ![炭金配色下的对话：主题色用户气泡、太阳镜笑脸头像、鲸鱼助手头像，最新用户消息旁的 ↶ 一键回退](screenshots/06-chat-tanjin.png)
 
@@ -161,7 +161,7 @@ Windows 桌面标题栏右侧（「应用 / 编辑」同一行、窗口按钮左
 dsh plugin --profile desktop add dsh-theme-buxu
 ```
 
-> 注：`dsh plugin add` 走 pnpm；据 awesome-dsh-plugin 的贡献指南，pnpm 11 可能暂时解析到发布超过 24 小时的版本。刚发版后急着要新版，请直接用下面的 GitHub / Release 安装方式，或显式写 `dsh-theme-buxu@0.18.1`。
+> 注：`dsh plugin add` 走 pnpm；据 awesome-dsh-plugin 的贡献指南，pnpm 11 可能暂时解析到发布超过 24 小时的版本。刚发版后急着要新版，请直接用下面的 GitHub / Release 安装方式，或显式写 `dsh-theme-buxu@0.18.2`。
 
 命令行从 GitHub 安装：
 
@@ -172,7 +172,7 @@ dsh plugin --profile desktop add github:buxu777/dsh-theme-buxu
 或从 Release 的 tgz 安装：
 
 ```sh
-dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.18.1/dsh-theme-buxu-0.18.1.tgz
+dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.18.2/dsh-theme-buxu-0.18.2.tgz
 ```
 
 从本地目录安装：

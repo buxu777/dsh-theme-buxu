@@ -2,6 +2,20 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.18.2 — 市场介绍与截图：蓝调「欢迎使用」进场图放第 2 张（2026-12-22）
+
+### 改动
+
+- **插件介绍（awesome-dsh-plugin 的 `description.zh` / `en`）重写**：中文版先讲「不虚 · 质肤」是什么、18 套配色与跟随配色的推理条 / 纸纹 / 透视玻璃 / 头像，再讲窗口标题栏的「余笺」余额小笺；英文版同步。去掉营销腔，只写功能与事实，两个语言版本一句话对齐。
+- **截图顺序调整**：`screenshots.json`（awesome-dsh-plugin 与 dsh-market 读的就是它，按数组顺序取前三张展示在卡片上）第 2 位改为用户提供的「欢迎使用 不虚·质肤」实拍：蓝调开场海报、墨镜笑脸头像与开场对话（672×376 PNG，`screenshots/02-welcome-intro.png`，原图未改像素、仅复制）。原第 2 张「石墨设置页」顺延为第 3 张，其后顺延；为保持 8 张上限，移除最弱的「对话头像设置小图」（`05-settings-avatars.png`，358×255），现在共 8 张：01 三套配色 → 02 欢迎图 → 03 石墨设置页 → 04 推理条配色 → 05 推理等级菜单 → 06 炭金对话 → 07 余笺收起 → 08 余笺展开。
+- **README**：首屏三配色图后加入欢迎图；其余截图引用文件名按新顺序同步（`03/04/05-…`）；安装段版本号换成 0.18.2；`files` 白名单已含 `screenshots`，随 npm/Release 包发布。
+- 版本号 0.18.1 → 0.18.2；不改运行代码。
+
+### 说明
+
+- 第 1 张图为旧版三配色拼图（1600×930），暂未重绘；「放在第二张」通过 `screenshots.json` 顺序实现，不改动 01 文件。
+- 市场侧生效链路：推 `main` 后 awesome-dsh-plugin 的 build-site 会在推送构建 / 次日 cron 中运行 `probe-screenshots.mjs` 重新解析本仓库 `screenshots.json`，写入 catalog 的 `screenshots`（带内容版本号 `?v=`）；`description` 仍由 `data/plugins/buxu777__dsh-theme-buxu.yml` 提供，需要提 PR。本机 dshmarket 下次打开/刷新时拉 npm 上的 `dsh-plugin-catalog` 新版本后生效。
+
 ## 0.18.1 — 新插件图标 / 市场卡片头像：墨镜笑脸（2026-12-21）
 
 ### 改动
