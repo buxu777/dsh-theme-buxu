@@ -2,6 +2,27 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.18.3 — 用户头像全配色统一 / 默认炭金排深色组第一（2026-12-22）
+
+### 改动
+
+- **用户内置头像改为全配色统一一张**：用用户提供的新图（黄底、黑色墨镜 + 微笑，原图 1088×1087 JPEG）居中裁方 → Lanczos 缩成 128×128 RGB PNG（18,945 bytes，内嵌 base64 25,260 字符），存为 `BUILTIN_AVATAR_USER`；深色 7 套、浅色 11 套、自定义配色全部共用这一张，不再随皮肤换底色或换图（此前 18 套内置配色各有一张 `AVATAR_SUN_*`，约 91 KB base64）。删除这 18 个常量与 `AVATAR_BY_PALETTE`、`userAvatarForPalette()`；`currentPaletteId()` 保留（徽标等仍在用）。`builtinAvatar('user')` 直接返回该常量；CSS `[data-tn-avatar='user']` 与 JS 回落（恢复默认 / 新节点插入 / 未上传自定义头像）读同一数据源。助手头像（鲸鱼）与用户上传自定义头像的逻辑不变。
+- 切配色时不再调用 `applyAvatarOverrides('user')`：头像内容哈希指纹不再随配色变化，节点上的图仍正确，省掉一次全量遍历（`lib/client.js` 的 `applyThemeTokens` 内）。
+- **默认皮肤炭金、且在深色组排第一**：`paletteOrder()` 的 `preferred` 把 `tanjin` 移到 `slate2` 之前。深色组顺序变为：炭金、石墨、绯夜、墨绿、藏青、夜紫、橄榄；浅色 11 套顺序不变。设置页「整体配色」与头部换肤弹窗都按这个顺序分组渲染（两组都以深色组在上），炭金成为深色第一张。`lib/index.js` 的 `PALETTE_IDS` 同步重排（同文件注释一并更新）。
+- `DEFAULT_PALETTE_ID = 'tanjin'`、schema `.default('tanjin')`、「恢复全部默认」均保持炭金；另把 `paletteForScheme('dark')` 改为优先返回默认配色（炭金），此前它返回 `PALETTES` 注册表第一套深色（石墨）。已显式保存了其他 `palette` 的用户配置不受影响。
+- 文档与元数据同步：README（首段、换肤要点、配色顺序说明、自定义配色、对话头像、扩展须知）、`lib/index.js` 注释、`locale/zh.json`、`locale/en.json`、`package.json` 的 description、`market/buxu777__dsh-theme-buxu.yml` 的 zh/en 简介（写明全配色统一头像与默认炭金深色组第一）。
+
+### 验证
+
+- `node --check lib/client.js`、`node --check lib/index.js` 退出码 0；`btcheck.cjs` 全部通过（CSS 花括号 221 对）。
+- 离线加载 `lib/client.js` 工厂并取内部函数实测：`paletteOrder()` 深色 = `[tanjin, slate2, scarletnight, mossnight, cangqing, nightviolet, olive]`、首项 `tanjin`；`DEFAULT_PALETTE_ID='tanjin'`；`DEFAULTS_FOR_UI().palette='tanjin'`；`paletteForScheme('dark').id='tanjin'`、`('light').id='cloud2'`；`builtinAvatar('user') === BUILTIN_AVATAR_USER`、`builtinAvatar('assistant') === BUILTIN_AVATAR_ASSISTANT`；`readAvatar('user')` 默认 `null`。
+- 内嵌用户头像解码为 128×128 PNG，与原图视觉一致（黄底墨镜笑脸、无旧配色底色）。
+
+### 说明
+
+- 本次不改市场截图（`screenshots/` 仍为 0.18.2 的 8 张，其中旧截图中出现的用户头像为旧版配色底色，属历史画面）；不改助手头像、不改 `assets/icon-180.png`（插件图标仍是同款黄底墨镜笑脸，180×180）。
+- 市场 PR #25550（仍 OPEN）追加提交更新 tarball 与简介；截图链路不变。
+
 ## 0.18.2 — 市场介绍与截图：蓝调「欢迎使用」进场图放第 2 张（2026-12-22）
 
 ### 改动
