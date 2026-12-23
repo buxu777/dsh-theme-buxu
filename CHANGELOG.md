@@ -2,6 +2,13 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.18.4 — 修复复制按钮悬停闪动 + 消息操作栏常显（2026-12-23）
+
+### 修复
+
+- **消息操作栏复制按钮悬停闪动**：主题在用户消息行内给 `[class*='bubble']` 加 `position: relative !important` 用于头像定位；这条通配规则同时命中了 DSH 官方 `Tooltip` 的浮层（编译后类名 `eHXGia_bubble`，在复制按钮 hover 时以 `position: fixed` 插入同一行，且未使用 portal）。插入前被改回 relative 的浮层占位导致整行内容左右跳位、离开即消失 → 用户看到按钮不停闪。修复：该规则排除官方 Tooltip（`:not([role='tooltip']):not([data-side])`）；不改头像设置、不改官方 UI、不改消息气泡样式。两张用户截图逐像素差异只在操作栏 x=860–985,y=229–256，证实是 Tooltip 插入导致的布局位移而非 hover 的 background 过渡。
+- **消息操作栏常显**：用户反馈「复制按钮这块，鼠标悬停上去才显示，要修一下」。DSH 官方默认对旧消息操作栏（`[data-actions-reveal='hover']`、`:has(~ :is([data-chat-flow-kind='user'…])) ._actions_`）设 `opacity:0` 仅悬停显示。主题只加 `opacity: 1 !important`（选择器按 `data-clock='start'/'end'` 限定到官方 `MessageIconActions` 操作栏，不碰 Tooltip/按钮 hover/布局/头像）；悬停时按钮背景仍由官方 `._action:hover` 正常显示，工具提示仍通过已修复的 `eHXGia_bubble` 定位规则正常弹出。
+
 ## 0.18.3 — 用户头像全配色统一 / 默认炭金排深色组第一（2026-12-22）
 
 ### 改动

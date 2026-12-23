@@ -17,6 +17,7 @@
 - **有手感的质感**。深色细密白噪纸纹、浅色同色相双尺度颗粒；深色下侧栏、输入卡、右键菜单还可开启「柔和 / 完整」两档玻璃透视；文字对比度始终守住可读下限。
 - **长成你想要的样子**。最多 6 套自定义配色（只填侧栏、内容区、强调三个颜色，其余自动推导）；不喜欢的配色可隐藏或彻底删除；头像可上传、拖动裁剪并记住最近 3 张。
 - **主题之外还管顺手**。用户消息旁一键回退并放回输入框、侧栏待办/重要标记、会话转移到工作区、已归档会话面板、刷新页面/重启应用。全部是可选功能，不点不生效。
+- **消息操作栏不再玩捉迷藏**。DSH 默认只在鼠标悬停时才显示消息下方的时间 / 复制 / 回退按钮；质肤让它们常显，并修掉了主题的旧 `bubble` 通配规则把官方 Tooltip 挤成行内元素、导致悬停复制按钮时整行左右闪跳的问题——不碰你的头像，也不改官方按钮的悬停样式。
 - **余额写在标题栏里，但不像「余额插件」**。Windows 标题栏右侧多一枚钱袋（默认金色；也可换金币 / 线描钱袋 / 余印）：余额、今日用度、当前峰谷；点开是带纸纹、钤印水印与落款的「余笺」明细卡，含充值 / 赠金拆分、按模型明细和一把峰谷尺。跟随配色走，不用通用药丸框。
 
 ## 看看它长什么样
@@ -163,7 +164,7 @@ Windows 桌面标题栏右侧（「应用 / 编辑」同一行、窗口按钮左
 dsh plugin --profile desktop add dsh-theme-buxu
 ```
 
-> 注：`dsh plugin add` 走 pnpm；据 awesome-dsh-plugin 的贡献指南，pnpm 11 可能暂时解析到发布超过 24 小时的版本。刚发版后急着要新版，请直接用下面的 GitHub / Release 安装方式，或显式写 `dsh-theme-buxu@0.18.3`。
+> 注：`dsh plugin add` 走 pnpm；据 awesome-dsh-plugin 的贡献指南，pnpm 11 可能暂时解析到发布超过 24 小时的版本。刚发版后急着要新版，请直接用下面的 GitHub / Release 安装方式，或显式写 `dsh-theme-buxu@0.18.4`。
 
 命令行从 GitHub 安装：
 
@@ -174,7 +175,7 @@ dsh plugin --profile desktop add github:buxu777/dsh-theme-buxu
 或从 Release 的 tgz 安装：
 
 ```sh
-dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.18.3/dsh-theme-buxu-0.18.3.tgz
+dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.18.4/dsh-theme-buxu-0.18.4.tgz
 ```
 
 从本地目录安装：
