@@ -2,6 +2,24 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.19.1 — 简介重写：好用、舒适、耐看、适合长期用（2026-12-24）
+
+### 改动（仅文案，功能代码零改动）
+
+- **GitHub 仓库 About 简介**：重写为「不虚 · 质肤 / Buxu Skin — 好用、舒适、耐看，为长期日常使用打磨的 DSH 主题与界面个性化插件……」，点出 18 套配色、纸纹与深色下可选柔和透视、豆包风「思考强度」浮层滑条与中文档位、可读对比下限、默认等宽数字与会话行高、换肤直接切换无过渡、设置随 DSH 持久保存、各项独立开关、主题视觉不联网无遥测。
+- **npm 包简介**（`package.json` description）：换成 249 字符的英文短句，先定性「a handy, comfortable DSH theme for long-term daily use」，再列 18 套深浅配色（默认炭金）、纸纹、可选柔和玻璃、豆包风思考强度滑条、可读对比、即时切换、零遥测（≤255 字符，完整显示在 npm 列表）。
+- **市场条目**（`market/buxu777__dsh-theme-buxu.yml` 的 `description.zh/en`）：中文 279 字、英文 1025 字符；把「好用、舒适、耐看 / handy, comfortable and easy on the eyes」放在句首；按三组事实展开——**好用**：思考强度浮层滑条（中文档位、拖动吸附、切档不闪不晃）、消息操作栏常显、一键回退/标记/归档/迁移工作区；**舒适**：文字对比度守住可读下限、纸纹低对比垫在文字下方、等宽数字/中西文混合字体/会话行高默认开启、换肤无过渡动画、星尘扫光/条材质/玻璃/头像/余笺各有开关；**长期用**：设置随 DSH 持久保存、18 套配色可换、最多 6 套自定义配色、主题视觉不联网无遥测。tarball 指向 v0.19.1。
+- **README**：首句与首段改为「好用、舒适、耐看——给 DeepSeek Harness 换一身能长期用下去的皮」，在「为什么装它」最前新增一条「好用、舒适、适合长期用」（以功能事实对应三个词）；安装段的版本引用更新到 0.19.1。
+- **`locale/zh.json` / `locale/en.json` 的 meta.description**：同步为同一主线的短简介。
+- 市场提交规则要求「只说功能，不带营销词 / 不夸大」：以上每个形容都锚定到可核对的功能（可读下限、默认开启、独立开关、持久化、无遥测），未使用「最好/最强/第一/极致」等词，未改数字与 API 名称。
+
+### 验证
+
+- `node --check`（`lib/*.js`）、YAML 解析、`package.json` / `locale/*.json` JSON 解析通过。
+- `check_release.cjs --online`：PASS 16 / WARN 0 / FAIL 0（版本 0.19.1 未被 npm 占用、无旧 tag、README 与 market tarball 均为 0.19.1）。
+- `node --test` 余笺/host 单测 15/15；`btcheck.cjs` 全部通过。
+- 功能代码与 0.19.0 完全一致（`lib/` 未改），无需重跑行为 harness；`git diff --stat` 只含 `package.json`、`README.md`、`CHANGELOG.md`、`market/buxu777__dsh-theme-buxu.yml`、`locale/zh.json`、`locale/en.json`。
+
 ## 0.19.0 — 推理强度条对齐豆包「思考强度」 + 任务条三态分段（2026-12-24）
 
 ### 新增 / 改动
