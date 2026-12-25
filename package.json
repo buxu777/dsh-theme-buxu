@@ -1,6 +1,6 @@
 {
   "name": "dsh-theme-buxu",
-  "version": "0.21.0",
+  "version": "0.21.1",
   "description": "Buxu Skin for DeepSeek Harness: custom chat avatars (upload & crop yours and the assistant's), 18 palettes with paper grain, effort slider, in-process hot reload, zero telemetry.",
   "license": "MIT",
   "engines": {

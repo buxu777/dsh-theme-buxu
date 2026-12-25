@@ -2,6 +2,19 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.21.1 — 折叠回复展开时补扫对话头像（2026-12-25）
+
+### 修复
+
+- **折叠分组 hidden 属性变化补扫头像**：`lib/client.js` 头像扫描 effect 新增独立的 `hidden` 属性 MutationObserver（subtree + `attributeFilter: ['hidden']`），展开/收起折叠过程组后下一帧 rAF 补扫，cleanup 时断开。此前当 DSH「折叠时的回复」设为「仅最终回答」时，历史轮中间回复位于带 `hidden` 属性的折叠分组内、被 `scanDirect` 跳过（正确）；用户点开分组时官方只移除 `hidden` 属性（React motion 直接改属性，不产生 childList / characterData 变更），原 body hub 收不到通知 → 展开后的中间段落没有头像；折叠前已插入头像的行则因旧 `data-buxu-avatar-edge` 标记被清而停在默认 40px 尺寸。修复后展开自动补回头像并恢复 `first / mid / last` 标记与 18px 中间尺寸。
+- 版本 0.21.0 → 0.21.1（patch：仅修复，无功能改动）。
+
+### 验证
+
+- `npm run check` 6 个 `lib/` 脚本语法通过。
+- 离线回归（真实 `lib/client.js` + Chromium，`E:\DSH\_work\2026-12-25_avatar-check\harness.py`）69 项断言全部通过：含 hidden→展开后自动得到 `first/mid/last = 40/18/40` 且各 1 个头像、再次折叠→展开仍正确；流式逐段追加、发新消息换轮、头像尺寸 26/40/56、头像/主题开关、字号缩放、整块会话容器切换、空闲零 DOM 写入等。
+- 真机（DSH 0.3.0-rc.5，`--remote-debugging-port=9333`）：5 个会话 / 904 个 flow 行 / 120 段助手正文复扫全部正常（最新轮首尾 40px、中间及历史轮 18px）；把第 52 轮一个 mid 行临时设 `hidden` → `edge` 清零，移除 `hidden` 后自动恢复 `edge=mid / 18×18 / opacity .8 / nAv=1`；空闲 2 秒 0 次 DOM 变动；展开/收起折叠过程组前后 4 段保持 40/18/18/40。详见 `E:\DSH\_work\2026-12-25_avatar-check\report.md`。
+
 ## 0.21.0 — 「热重载插件」：不关进程原地换模块（2026-12-25）
 
 ### 新增 / 改动

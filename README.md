@@ -183,7 +183,7 @@ Windows 桌面标题栏右侧（「应用 / 编辑」同一行、窗口按钮左
 dsh plugin --profile desktop add dsh-theme-buxu
 ```
 
-> 注：`dsh plugin add` 走 pnpm；据 awesome-dsh-plugin 的贡献指南，pnpm 11 可能暂时解析到发布超过 24 小时的版本。刚发版后急着要新版，请直接用下面的 GitHub / Release 安装方式，或显式写 `dsh-theme-buxu@0.21.0`。
+> 注：`dsh plugin add` 走 pnpm；据 awesome-dsh-plugin 的贡献指南，pnpm 11 可能暂时解析到发布超过 24 小时的版本。刚发版后急着要新版，请直接用下面的 GitHub / Release 安装方式，或显式写 `dsh-theme-buxu@0.21.1`。
 
 命令行从 GitHub 安装：
 
@@ -194,7 +194,7 @@ dsh plugin --profile desktop add github:buxu777/dsh-theme-buxu
 或从 Release 的 tgz 安装：
 
 ```sh
-dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.21.0/dsh-theme-buxu-0.21.0.tgz
+dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.21.1/dsh-theme-buxu-0.21.1.tgz
 ```
 
 从本地目录安装：
@@ -210,6 +210,8 @@ dsh plugin --profile desktop remove dsh-theme-buxu
 ```
 
 修改客户端代码后在弹窗点「刷新页面」；只改了插件代码也可以点「热重载插件」原地生效（实测点确认到页面刷新完约 3–4 秒，不关 DSH；需要 DSH 自带 HMR 服务，旧版本会提示改用「重启应用」）；包元数据或注入声明改动仍需重启 DSH。
+
+0.21.1 更新：修复折叠回复展开后头像不补扫的问题——当「折叠时的回复」设为「仅最终回答」时，点开历史折叠过程组后自动补回中间段头像，并恢复首/中/尾尺寸标记（40 / 18 / 40）；同时保留 0.21.0 的「热重载插件」等全部能力。详见 CHANGELOG。
 
 0.21.0 更新：右上角刷新/重启弹窗加入「热重载插件」——借 DSH 自带 HMR 在当前进程内换掉本插件模块并刷新页面，实测约 3–4 秒、不关闭 DSH（其中普通页面刷新约 2.5 秒）；先做语法/相对导入预检再替换，失败不破坏旧版本；弹窗改为「刷新页面 / 热重载插件 / 重启应用」三项并带风险二次确认。详见 CHANGELOG。
 
