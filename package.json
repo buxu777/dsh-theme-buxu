@@ -1,7 +1,7 @@
 {
   "name": "dsh-theme-buxu",
-  "version": "0.20.0",
-  "description": "Buxu Skin for DeepSeek Harness: custom chat avatars (upload & crop yours and the assistant's), 18 palettes with paper grain, effort slider, zero telemetry.",
+  "version": "0.21.0",
+  "description": "Buxu Skin for DeepSeek Harness: custom chat avatars (upload & crop yours and the assistant's), 18 palettes with paper grain, effort slider, in-process hot reload, zero telemetry.",
   "license": "MIT",
   "engines": {
     "dsh": "^0.3.0-alpha.1"
@@ -20,6 +20,7 @@
     "lib/index.js",
     "lib/yujian.js",
     "lib/yujian-host.js",
+    "lib/hot-reload.js",
     "lib/migrate.cjs",
     "assets",
     "locale",
@@ -78,7 +79,7 @@
   },
   "author": "buxu777",
   "scripts": {
-    "check": "node --check lib/index.js && node --check lib/client.js && node --check lib/yujian.js && node --check lib/yujian-host.js && node --check lib/migrate.cjs",
+    "check": "node --check lib/index.js && node --check lib/client.js && node --check lib/yujian.js && node --check lib/yujian-host.js && node --check lib/hot-reload.js && node --check lib/migrate.cjs",
     "pack:dry": "npm pack --dry-run --ignore-scripts --registry=https://registry.npmjs.org",
     "prepack": "npm run check"
   },

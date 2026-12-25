@@ -144,7 +144,7 @@
 - **会话标记**：侧栏会话右键「显示待办」`○` / 「标记重要」`◆`，存 `sessionMarks`，重启后保留；按当前配色深浅取亮/暗档语义色。
 - **转移到工作区…**：侧栏会话右键菜单选择目标工作区，真正把该会话迁到目标工作区（改会话归属并搬目录，先写 journal，旧目录备份到 `_buxu_move_backup`）。会先关闭 DSH，迁移后自动重新启动；下次启动时若发现未完成迁移，只在 Host 日志里告警，不自动改动。
 - **已归档**：侧栏底部「已归档」面板，支持搜索、恢复、重命名、分叉会话、复制 Session ID、恢复并打开。
-- **刷新页面 / 重启应用**：会话头部右上角按钮。刷新只重载渲染层；重启会关闭并重新启动整个 DSH 应用（需重新加载 Host 半时用）。
+- **刷新页面 / 热重载插件 / 重启应用**：会话头部右上角按钮。刷新只重载渲染层；热重载用 DSH 自带 HMR 在当前进程内换掉本插件模块再刷新界面（实测从确认到界面刷新完约 3–4 秒，其中普通页面刷新本身约 2.5 秒；不关闭 DSH、不换进程，需 DSH 0.2.1+）；重启会关闭并重新启动整个 DSH 应用（热重载无效或改了包元数据 / 注入声明时用）。
 
 ## 标题栏 · 余笺
 
@@ -183,7 +183,7 @@ Windows 桌面标题栏右侧（「应用 / 编辑」同一行、窗口按钮左
 dsh plugin --profile desktop add dsh-theme-buxu
 ```
 
-> 注：`dsh plugin add` 走 pnpm；据 awesome-dsh-plugin 的贡献指南，pnpm 11 可能暂时解析到发布超过 24 小时的版本。刚发版后急着要新版，请直接用下面的 GitHub / Release 安装方式，或显式写 `dsh-theme-buxu@0.20.0`。
+> 注：`dsh plugin add` 走 pnpm；据 awesome-dsh-plugin 的贡献指南，pnpm 11 可能暂时解析到发布超过 24 小时的版本。刚发版后急着要新版，请直接用下面的 GitHub / Release 安装方式，或显式写 `dsh-theme-buxu@0.21.0`。
 
 命令行从 GitHub 安装：
 
@@ -194,7 +194,7 @@ dsh plugin --profile desktop add github:buxu777/dsh-theme-buxu
 或从 Release 的 tgz 安装：
 
 ```sh
-dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.20.0/dsh-theme-buxu-0.20.0.tgz
+dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.21.0/dsh-theme-buxu-0.21.0.tgz
 ```
 
 从本地目录安装：
@@ -209,9 +209,9 @@ dsh plugin --profile desktop add <本地路径>
 dsh plugin --profile desktop remove dsh-theme-buxu
 ```
 
-修改客户端代码后在现有窗口按 F5 重新加载即可；修改 Host 半、包元数据或注入声明后需要重启 DSH。
+修改客户端代码后在弹窗点「刷新页面」；只改了插件代码也可以点「热重载插件」原地生效（实测点确认到页面刷新完约 3–4 秒，不关 DSH；需要 DSH 自带 HMR 服务，旧版本会提示改用「重启应用」）；包元数据或注入声明改动仍需重启 DSH。
 
-0.20.0 更新：思考强度条从左侧悬停浮层改为模型列表内嵌常驻滑条（打开模型菜单即可拖/点/键盘切档）；输入区模型触发器新增随档位伸缩的迷你渐变预览条与中文档位（如「最高」）；智能体团队协作改为悬停/聚焦弹出官方同款开关浮层并修掉几处会误关菜单的焦点问题；README 首屏/画廊/头像专节换成 5 张新展示图（v2 系列），补充自定义对话头像说明；npm 包瘦身（去掉 screenshots/ 与 demo.gif，4.47 MB → 约 0.46 MB）、关键词与简介更新。详见 CHANGELOG。
+0.21.0 更新：右上角刷新/重启弹窗加入「热重载插件」——借 DSH 自带 HMR 在当前进程内换掉本插件模块并刷新页面，实测约 3–4 秒、不关闭 DSH（其中普通页面刷新约 2.5 秒）；先做语法/相对导入预检再替换，失败不破坏旧版本；弹窗改为「刷新页面 / 热重载插件 / 重启应用」三项并带风险二次确认。详见 CHANGELOG。
 
 ## 关于「重启应用」
 
@@ -230,6 +230,17 @@ dsh plugin --profile desktop remove dsh-theme-buxu
 - 不自动执行，没有定时器、启动钩子或后台任务会触发。
 - 重启功能本身不联网、不上传任何数据，不发起网络请求（「余笺」的只读账户查询是独立功能，见上文）。
 - 不修改 `cordis.patch.yml`（配置只通过官方 `configForms` 写入），除你主动触发的操作外不改动会话数据。
+
+## 关于「热重载插件」
+
+它借 DSH 内置的 HMR 服务（`@deepseek-ai/dsh-hmr`，DSH 0.2.1+）在原地替换本插件模块，不关闭进程、不重启应用：
+
+- 先对比 `lib/` 文件快照，只对改动过的文件做预检（相对导入是否存在 + `node --check` 语法检查）；预检不通过直接返回原因，旧版本继续运行。
+- 预检通过后调用 `hmr.runExclusive(() => hmr.reconcileProfile())`，让 DSH 逐出改动的模块并重启本插件条目；客户端收到成功结果后刷新页面。只改了 `client.js` 时无需替换 Host 实例，刷新页面即可。若 `reconcileProfile()` 返回时本插件实例还没被释放（HMR 没动本插件），立即返回，不会空等新实例；按实例 id 是否变化判断是否真的替换成功。
+- 实测耗时（本机 DSH 桌面版）：无改动时 POST 约 0.5 秒返回 `current`；改 Host 模块时约 1.3 秒返回 `reloaded` 且实例 id 更换（DSH 进程 PID 不变）；从点确认到页面刷新完约 3.3 秒。作为参照，普通「刷新页面」基线本身约 2.5 秒，所以比市场「重载市场」日志里的约 0.9 秒长，多出的主要是完整页面重载耗时。
+- 路由：`POST /dsh-theme-buxu/hot-reload`（要求请求头 `x-buxu-hot-reload: 1` 且同源）与只读的 `GET /dsh-theme-buxu/hot-reload-status`（排队时客户端轮询它，看到服务实例更换后再刷新），都沿用 webServer 的默认认证准入。
+- 正在生成的回复或工具调用可能被热重载中断，所以点击后先弹二次确认；若 HMR 排队超过 5 秒会显示「已排队」并自动轮询，最长等 20 秒。
+- 什么时候仍需「重启应用」：没有 HMR 的旧版 DSH、改动涉及包元数据 / 注入声明、或有宿主模块被 HMR 标记为必须重启时；这些情况会明确提示，不会假装修好。
 
 ## 环境变量（冷重启 / 转移）
 

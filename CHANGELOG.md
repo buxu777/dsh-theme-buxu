@@ -2,6 +2,23 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.21.0 — 「热重载插件」：不关进程原地换模块（2026-12-25）
+
+### 新增 / 改动
+
+- **右上角弹窗加入「热重载插件」**：位于「刷新页面」与「重启应用」之间。点击先弹风险确认（实测约 3–4 秒、不关闭 DSH，可能打断正在生成的回复或工具调用），确认后 POST `/dsh-theme-buxu/hot-reload`，由 Host 调 DSH 自带 HMR 服务 `hmr.reconcileProfile()` 在当前进程内逐出改动模块并重启本插件，完成后自动刷新页面；DSH 进程 PID 不变。标题更新为「刷新、热重载或重启」，三项各带人话说明。
+- **Host 半（`lib/hot-reload.js`）**：对比 `lib/` 文件快照判断改动；改动文件先做相对导入存在性 + `node --check` 语法预检，不通过返回 422 且旧版本继续运行；预检通过后经 `hmr.runExclusive(...)` 替换实例，用 globalThis 上的 Symbol 跨模块追踪当前服务实例，替换后实例 id 变化才算成功。只改了 `client.js` 返回 `refreshed`（只需刷新页面）；无改动返回 `current`；宿主模块需重启/无法比较/预检或替换失败分别返回明确的 `restart-needed` / `failed` 文案，不假装修好。`reconcileProfile()` 返回后若本插件实例没有被 release（HMR 没动它），立即返回，不空等新实例 settle 窗口（无改动时 POST 从约 2.5 秒降到约 0.5 秒）。HMR 排队超过 5 秒返回 202 `queued` 与实例 id，客户端轮询 `GET /dsh-theme-buxu/hot-reload-status` 等实例更换后刷新（最长 20 秒）。
+- **安全与兼容**：写入型 POST 要求自定义请求头 `x-buxu-hot-reload: 1` 且 Origin 与 Host 同源（无 Origin 时放行，保留同源相对 fetch 的兼容）；状态路由只读 GET；两路由均沿用 webServer 默认认证准入。旧版 DSH 缺 `hmr` 服务时返回 501「不支持热重载，请用重启应用」，缺 `webServer` 时静默跳过，不影响主题其它功能。
+- **打包与文档**：`package.json` 版本 0.20.0 → 0.21.0，`files` 加入 `lib/hot-reload.js`，`check` 脚本加入该文件语法检查；README 同步「刷新 / 热重载 / 重启」说明与「关于『热重载插件』」专节。
+
+### 验证
+
+- `npm run check` 6 个 `lib/` 脚本通过；`npm pack --dry-run` 通过（15 文件、479.8 kB）；Host 逻辑单测 12 组全部通过（快照/差异、无 HMR 501、无改动 current、仅客户端改动 refreshed、Host 改动并换实例 reloaded、未换实例 restart-needed、pending 需重启、异常映射、排队 202 与后台完成、预检拦语法错/缺失相对导入、路由方法/请求头/同源校验/销毁清理）。
+- 真机端到端验证（本机 DSH 桌面版，热重载测试用 `--remote-debugging-port=9333 --force-renderer-accessibility` 启动，验证后应正常重启去掉调试参数）：
+  - 修改 `lib/hot-reload.js` 后点弹窗「热重载插件」→ 确认，POST 返回 `{"ok":true,"outcome":"reloaded","instance":"1798173871879-1-a43e79"}`（旧实例 `1798173784170-1-51aa30`），耗时约 1.3 秒；DSH 主进程 28592、Host 19992、渲染 30644 等 PID 仍为 12:41:26 启动的同一批，进程未退出，证明是进程内换插件而非重启。页面随后刷新，新文案生效。
+  - 无改动时直接 POST 耗时 535 ms，返回 `current`；从点确认到页面重新加载完成 3320 ms；同期普通「刷新页面」基线 2543 ms（所以文案写「约 3–4 秒」而不是「约 1 秒」；dshmarket 日志里的 0.9 秒只是 HMR 服务端耗时，不含完整页面重载）。
+  - 另验证过只改 `client.js` 的自动 HMR 路径：编辑后实例 id 更换而 PID 不变；客户端热重载确认框、三项列表、错误/排队文字轮询逻辑经单测与页面截图核对。
+
 ## 0.20.0 — 思考强度内嵌滑条 + 触发器迷你预览条 + 新展示图与 npm 瘦身（2026-12-25）
 
 ### 新增 / 改动
