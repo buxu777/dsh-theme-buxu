@@ -1,12 +1,9 @@
 {
   "screenshots": [
-    "screenshots/01-palettes.png",
-    "screenshots/02-welcome-intro.png",
-    "screenshots/03-settings-graphite.png",
-    "screenshots/04-effort-gradients.png",
-    "screenshots/05-effort-menu.png",
-    "screenshots/06-chat-tanjin.png",
-    "screenshots/07-yujian-slip.png",
-    "screenshots/08-yujian-open.png"
+    "screenshots/v2-cover-hero.png",
+    "screenshots/v2-chat-avatars.png",
+    "screenshots/v2-custom-avatar-crop.png",
+    "screenshots/v2-skins-same-avatar.png",
+    "screenshots/v2-palettes-18.png"
   ]
 }

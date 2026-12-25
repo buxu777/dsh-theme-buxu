@@ -2,6 +2,25 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.20.0 — 思考强度内嵌滑条 + 触发器迷你预览条 + 新展示图与 npm 瘦身（2026-12-25）
+
+### 新增 / 改动
+
+- **思考强度条改为模型列表内嵌滑条**：旧版鼠标悬停「推理强度」行时在左侧弹出浮层；现改为模型菜单底部常驻一块「思考强度」区域（标题行「✦ 思考强度 …… 当前档名金色加粗」+ 8px 渐变细轨 + 16px 纯白圆旋钮 + 逐档中文标签 + 星尘/扫光），打开模型菜单就能直接拖、点轨道、点标签或用方向键/Home/End 切档；去掉悬停浮层与旧的「关菜单→重开→进官方子页」代理逻辑，失败时标题/滑条/标签一起回滚并显示错误文案，末档标签内收防溢出。模型列表高度上限放宽到 `min(420px, 100dvh - 96px)`；团队协作行及其悬停浮层保持不变。
+- **模型触发器内的迷你渐变预览条 + 中文档位**：输入区模型按钮在模型名与展开箭头之间新增一颗 34×8 圆头小胶囊（渐变色标与主滑条同一份，随配色即时联动；填充宽度按当前档位占总档数伸缩，5 档 = 20% / 40% / 60% / 80% / 100%，最低档保留 8px 圆头）与中文档位文字（如「最高」）。官方英文档位节点只加隐藏标记、不改写文本，`title` / `aria-label` 原样保留（xdpool 读 `title + textContent` 解析 `· x0.11` 倍率不受影响）；换档、换模型、在途 pending 立即跟随，保存失败自动回滚，官方重建触发器子节点或整块 composer 后自动重挂且不重复；多触发器并存时只挂可见的那个并清理残留；无 reasoning 的模型只做中文映射不画小条，未知档名保持官方原样；关闭主题时撤掉徽标并恢复官方英文显示（`teardownTheme` 兜底）。
+- **智能体团队协作行交互修复**：改为悬停/键盘聚焦时在菜单左侧弹出官方同款开关浮层（原生开关直接调官方 `agentTeams.setEnabled`，开启/关闭读官方 `agentTeam` 投影；关闭且本对话用过模型时先在面板内确认，取消/Esc 不提交）；点行不再关菜单或跳官方 detail 页。修复三处焦点问题：行点击不再抢焦点导致浮层钉住；确认/取消/Esc 隐藏面板前先把焦点交给仍可见的开关；开关在途不用原生 disabled（改 `aria-disabled` + 点击守卫），避免官方 `onBlur(relatedTarget=null)` 误关菜单。
+- **展示图与 README 更新**：新增 5 张 `v2-` 界面与功能展示图（高保真场景示意图：`v2-cover-hero.png` 首屏封面含放大聊天头像与思考强度星尘渐变滑条、`v2-chat-avatars.png`、`v2-custom-avatar-crop.png`、`v2-skins-same-avatar.png`、`v2-palettes-18.png`），`screenshots.json` 改为这 5 张（封面为 `v2-cover-hero.png`）；README 首屏换新图、`## 看看它长什么样` 与 `## 对话头像` 整节重写、新增英文 Highlights，正文同步改为内嵌滑条与触发器预览条描述；剩余 3 张旧截图（06/07/08）的引用改为 `raw.githubusercontent.com` 绝对地址，保证 npm 包内也能显示。
+- **npm 包瘦身与元数据**：`package.json` 的 `files` 从 14 项精简为 12 项（去掉 `screenshots/` 与 `demo.gif`，仓库里的这些文件保留不动），包体积从约 4.47 MB 降到约 0.46 MB；`description` 换成突出自定义对话头像的英文短句，`keywords` 并集去重为 21 个，新增 `check` / `pack:dry` / `prepack` 脚本与 `publishConfig.registry`（固定官方源；本机非 CI 环境无法生成 provenance 签名，故未启用 `provenance: true`）。`locale/zh.json`、`locale/en.json` 的描述同步改为内嵌滑条口径。
+- **市场条目与简介**：`market/buxu777__dsh-theme-buxu.yml` 的 `description.zh`（68 字）/ `description.en`（150 字符）改为自定义头像前置的新文案（两版都落在 60～155 区间、网页 meta 不截断，中文卡片 3 行内露出完整头像卖点），`tarball` 升到 v0.20.0；随后向上游 `awesome-dsh-plugin/awesome-dsh-plugin` 提 PR 更新该条目。
+- 版本 0.19.1 → 0.20.0（minor：新增内嵌滑条与触发器预览条等用户可感知功能）。
+
+### 验证
+
+- `node --check` 5 个 `lib/` 脚本通过；`btcheck.cjs` 模板串体检全部通过（CSS 注释/花括号配对）。
+- 余笺/host 单测 15/15 pass；离线行为回归全部 exit 0：`verify_trigger.py`（英文 4 档 / 中文 5 档 / Default 回落 / pending / 失败回滚 / 换模型 / 换配色 / 主题关开 / 重建节点 / 无 reasoning / 未知档名）、`verify_trigger_edges.py`（启动即关主题再开启、自定义渐变、隐藏旧触发器、整块 composer 替换、快速换档、长模型名、无 reasoning 多模型目录）、`behave2.py`、`behave3.py`、`verify_busy_edges.py`、`verify_zh.py`、`verify_fallback.py`、`verify_sweep.py`、`flicker_compare.py`、`bounce_compare.py`、`team_hover.py`（35/35）。
+- 真机（运行中的桌面 DSH，通过主题自带「重载页面」加载新代码，未重启进程、未改 asar）：触发器显示模型名 + `· x0.11` + 迷你渐变条 + 「最高」；点触发器可正常展开模型菜单（底部内嵌滑条与团队协作行都在），两次 Esc 关闭菜单后触发器仍正常；未发送聊天消息。
+- `check_release.cjs --online` 通过；`npm run check` / `npm pack --dry-run` 通过（14 个打包文件）；`npm publish --registry https://registry.npmjs.org` 后核验官方源版本与 tarball；GitHub Release v0.20.0 与上游市场 PR 状态见发布记录（`E:\DSH\_work\2026-12-25_buxu-release-020\publication.md`）。
+
 ## 0.19.1 — 简介重写：好用、舒适、耐看、适合长期用（2026-12-24）
 
 ### 改动（仅文案，功能代码零改动）

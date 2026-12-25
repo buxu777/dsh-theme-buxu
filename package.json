@@ -1,7 +1,7 @@
 {
   "name": "dsh-theme-buxu",
-  "version": "0.19.1",
-  "description": "不虚 · 质肤 / Buxu Skin — a handy, comfortable DSH theme for long-term daily use: 18 dark/light schemes (Charcoal Gold default), paper grain, optional soft glass, Doubao-style thinking-effort slider, readable contrast, instant switching, zero telemetry.",
+  "version": "0.20.0",
+  "description": "Buxu Skin for DeepSeek Harness: custom chat avatars (upload & crop yours and the assistant's), 18 palettes with paper grain, effort slider, zero telemetry.",
   "license": "MIT",
   "engines": {
     "dsh": "^0.3.0-alpha.1"
@@ -23,8 +23,6 @@
     "lib/migrate.cjs",
     "assets",
     "locale",
-    "screenshots",
-    "demo.gif",
     "cordis.patch.yml",
     "README.md",
     "CHANGELOG.md",
@@ -42,7 +40,17 @@
     "avatar",
     "palette",
     "custom-palette",
-    "paper-texture"
+    "paper-texture",
+    "deepseek",
+    "dsh-theme",
+    "dsh-skin",
+    "ui-theme",
+    "dark-theme",
+    "light-theme",
+    "glassmorphism",
+    "reasoning-effort",
+    "custom-avatar",
+    "chat-avatar"
   ],
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
@@ -68,5 +76,13 @@
       "immediately": true
     }
   },
-  "author": "buxu777"
+  "author": "buxu777",
+  "scripts": {
+    "check": "node --check lib/index.js && node --check lib/client.js && node --check lib/yujian.js && node --check lib/yujian-host.js && node --check lib/migrate.cjs",
+    "pack:dry": "npm pack --dry-run --ignore-scripts --registry=https://registry.npmjs.org",
+    "prepack": "npm run check"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  }
 }
