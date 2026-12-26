@@ -1,14 +1,45 @@
-# dsh-theme-buxu · 不虚 · 质肤
+# 不虚 · 质肤（Buxu Skin）· DeepSeek Harness 主题与换肤插件
 
-**好用、舒适、耐看**——给 DeepSeek Harness 换一身能长期用下去的皮。
+[![npm version](https://img.shields.io/npm/v/dsh-theme-buxu.svg)](https://www.npmjs.com/package/dsh-theme-buxu)
+[![npm downloads](https://img.shields.io/npm/dm/dsh-theme-buxu.svg)](https://www.npmjs.com/package/dsh-theme-buxu)
+[![GitHub stars](https://img.shields.io/github/stars/buxu777/dsh-theme-buxu.svg?style=social)](https://github.com/buxu777/dsh-theme-buxu)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**18 套成体系配色**（默认炭金，深色组排第一；另有石墨、云白等），**纸纹、透视玻璃与推理强度条随配色一起变**；文字对比度守住可读下限，纸纹低对比垫在文字下方，等宽数字、中西文混合字体与会话行高默认开启——**看得清、读得久**。对话头像不随皮肤变色——所有配色统一用同一张黄底墨镜笑脸。推理条自带 Codex 风格星尘粒子、模型菜单底部有「思考强度」内嵌滑条，输入区模型触发器里还有一枚随档位伸缩的迷你渐变预览条与中文档位；任务条按已完成 / 进行中 / 待处理三态分段、只写真实完成数，不拿 0%/100% 的虚进度催你。还能自定义配色、隐藏/删除不要的配色，并用上回退、标记、归档、迁移工作区等会话工具。Windows 桌面标题栏里还藏着一枚自己的余额小笺——**「余笺」**：DeepSeek 余额、今日用度估算与峰谷尺，点开是一张带纸纹的明细笺。
+**好用、舒适、耐看**——给 DeepSeek Harness（DSH）换一身能长期用下去的皮。
 
-![不虚 · 质肤：放大聊天对话区自定义头像（默认黄墨镜不串色）与思考强度星尘渐变滑条](https://raw.githubusercontent.com/buxu777/dsh-theme-buxu/main/screenshots/v2-cover-hero.png)
+**18 套成套配色 · 你与助手的头像都能换 · 模型菜单内嵌思考强度滑条 · 零遥测**
 
-![不虚 · 质肤炭金深色对话主视觉：黄墨镜用户头像与鲸鱼助手头像同屏](https://raw.githubusercontent.com/buxu777/dsh-theme-buxu/main/screenshots/v2-chat-avatars.png)
+![不虚 · 质肤：炭金深色主题、自定义双头像与思考强度星尘渐变滑条](https://raw.githubusercontent.com/buxu777/dsh-theme-buxu/main/screenshots/v2-cover-hero.png)
 
-### Highlights (English)
+## 一眼看懂
+
+- **18 套成套配色，深浅成对**：深色 7 套（默认炭金）+ 浅色 11 套，侧栏 / 底色 / 强调色 / 推荐推理条整套联动；还能自定义最多 6 套，不喜欢的可隐藏或删除。
+- **头像随心换，默认不串色**：我的头像与助手头像都能上传、拖动缩放裁剪（240×240 视口）；不换的话，18 套配色下始终是同一张黄底墨镜笑脸。
+- **思考强度条**：点开模型菜单，底部直接是「思考强度」渐变滑条（17 套渐变 + 星尘粒子）；输入区模型按钮里还有一枚随档位伸缩的迷你预览条与中文档位。
+- **诚实的任务进度**：任务条按「已完成 / 进行中 / 待处理」三态分段着色，只写真实完成数（x/y），不拿 0% / 100% 的虚进度催你。
+- **纸纹与玻璃**：深色细密白噪纸纹、浅色同色相颗粒；深色可开「柔和 / 完整」两档玻璃透视，文字对比度守住可读下限。
+- **标题栏「余笺」**：在 Windows 标题栏看 DeepSeek 余额、今日用度与峰谷尺（只读，可关闭）。
+- **隐私**：主题视觉**不联网、零遥测**；唯一联网的是可关闭的「余笺」（只读查询你自己的余额和用量）。
+
+![18 套内置配色全览：深色 7 套与浅色 11 套的真实强调色](https://raw.githubusercontent.com/buxu777/dsh-theme-buxu/main/screenshots/v2-palettes-18.png)
+
+## 30 秒安装
+
+**方式 A：DSH 插件市场（推荐）**
+打开左侧「插件市场」→ 搜索 `buxu`、`dsh-theme-buxu` 或「不虚质肤」→ 点「安装」。
+
+**方式 B：命令行从 npm 安装**
+
+```sh
+dsh plugin --profile desktop add dsh-theme-buxu
+```
+
+装好后到 DSH「设置 → 不虚 · 质肤」换配色。其他安装方式（GitHub / Release tgz / 本地目录 / 卸载）见[下方安装](#安装)；要求 DSH `^0.3.0-alpha.1`。
+
+**觉得好用？给个 [⭐ Star](https://github.com/buxu777/dsh-theme-buxu) 就是最好的支持。** 遇到问题或有想要的功能，欢迎到 [Issues](https://github.com/buxu777/dsh-theme-buxu/issues) 提。
+
+<details>
+<summary><b>Highlights (English)</b></summary>
 
 **Buxu Skin (不虚 · 质肤)** is a visual theme & interface polish plugin for **DeepSeek Harness (DSH)**:
 
@@ -17,7 +48,8 @@
 - **Thinking-effort slider with 17 gradients & stardust**, readable contrast, honest 3-state task progress, and optional session tools (rewind, pin/todo marks, archive, move workspace).
 - **Theme visuals make zero network requests and collect zero telemetry.** The optional title-bar balance note ("余笺") is the only feature that queries DeepSeek's API (to show your own balance), and can be turned off.
 
-[简体中文说明见下文](#为什么装它)
+</details>
+
 
 ## 为什么装它
 
@@ -33,9 +65,7 @@
 
 ## 看看它长什么样
 
-> 内置 **18 套配色**开箱即用，也支持隐藏或彻底删除不常用的配色：精简后换肤弹窗只显示你保留的几套（例如只留 7 套常用），隐藏项可在设置页一键恢复，彻底删除后也能点「恢复全部默认」找回。此外还能新建最多 **6 套自定义配色**。
-
-![18 套内置配色全览：深色 7 套与浅色 11 套的真实强调色](https://raw.githubusercontent.com/buxu777/dsh-theme-buxu/main/screenshots/v2-palettes-18.png)
+> 内置 **18 套配色**开箱即用，也支持隐藏或彻底删除不常用的配色：精简后换肤弹窗只显示你保留的几套（例如只留 7 套常用），隐藏项可在设置页一键恢复，彻底删除后也能点「恢复全部默认」找回。此外还能新建最多 **6 套自定义配色**。18 套配色全览见上方首屏。
 
 ![我的头像与助手头像都能自定义：设置面板、240×240 裁剪弹窗与圆角尺寸效果](https://raw.githubusercontent.com/buxu777/dsh-theme-buxu/main/screenshots/v2-custom-avatar-crop.png)
 
