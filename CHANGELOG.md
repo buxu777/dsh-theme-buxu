@@ -2,6 +2,26 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.21.2 — 适配 DSH 0.4.0-rc.1：engines.dsh 放宽为 >=0.3.0-alpha.1（2026-12-28）
+
+### 修复
+
+- **升级 DSH 0.4.0-rc.1 后插件被整包跳过、主题完全不生效**：DSH 0.4 启动新增插件兼容性预检（`dsh-app-boot` 的 `evaluatePluginCompatibility()`：读取插件 `package.json` 的 `engines.dsh`，按 `semver.satisfies(runtimeVersion, range, { includePrerelease: true })` 判定；不满足即把整个 bundle 记入 `skippedBundles` 跳过，不应用它的 `cordis.patch.yml`，也不报红窗，只在启动 stderr 打印一行 `dsh: skipping profile bundle ...`）。旧声明 `^0.3.0-alpha.1` 等价于 `>=0.3.0-alpha.1 <0.4.0-0`，不包含 `0.4.0-rc.1`，导致 `ui-theme-buxu` 行从未插入 loader，主题、头像、思考强度滑条、余笺全部不加载。将 `engines.dsh` 改为 `>=0.3.0-alpha.1`（覆盖 0.3.x 与 0.4.x，后续小版本升级不再被版本闸门误拦）。
+- **DSH 0.4.0-rc.1 把模型触发器里的官方档位节点从 `_triggerEffort` 改名为 `_triggerCaption`**：`syncTriggerEffort()` 里的 `raw` 查询只认 `[class*='_triggerEffort']`，0.4 下找不到就按「无档位节点」清掉徽标 → 输入框模型按钮上的「34×8 迷你渐变条 + 中文档位（最高/高…）」消失、只剩官方英文 `High`。把 `raw` 查询与触发器重绘判定（3 处）改为同时认 `[class*='_triggerEffort'], [class*='_triggerCaption']`，0.3 行为不变；官方 `title` / `aria-label` 原样保留。
+- 版本 0.21.1 → 0.21.2（patch：仅兼容性修复，无功能改动）。
+
+### 验证
+
+- 隔离实例复现（`DSH_HOME=E:\DSH\_buxu_040_compat_20261228\home`，`dsh --profile web --host 127.0.0.1 --port 42931 --no-open`，DSH 0.4.0-rc.1）：
+  - 修复前 stderr：`dsh: skipping profile bundle "dsh-theme-buxu": Error: Plugin dsh-theme-buxu@0.21.1 is incompatible with dsh 0.4.0-rc.1: requirements {"engines.dsh":"^0.3.0-alpha.1"} ...`（整包被跳过）；
+  - 修复后重启：stderr 无 skipping 行，端口 42931 正常监听；无头 Edge 打开页面后 `<html data-dsh-theme-buxu="tanjin" data-buxu-paper="on" data-buxu-glass="soft">`，`data-buxu-*` 挂载属性 261 处（effort-slider / effort-row / trigger-effort / team-switch / team-popover / avatar-edge 等），页面截图为炭金主题（金色主按钮、侧栏出现「不虚·质肤」入口）。
+- 隔离实例 0.4.0-rc.1 复验（0.21.2，CDP 无头 Edge）：
+  - 页面 `<html data-dsh-theme-buxu="tanjin" data-buxu-paper="on" data-buxu-glass="soft">`，主按钮背景 `rgb(212,164,58)`（#D4A43A），控制台错误/异常 0；设置页正常渲染（深色 3 套：炭金/石墨/藏青，浅色 4 套，玻璃自检「注入 ✓ · 当前 tanjin」）。
+  - 模型菜单：内嵌 `data-buxu-effort-slider` 1 个（216×48，标签 关闭/低/高/最高，填充 162px）；选 DeepSeek-V4.1-Flash 后触发器徽标 `data-buxu-trigger-effort` 出现（pill 34×8、中文「高」，官方 `_triggerCaption` 被隐藏且 `title` 保持 `DeepSeek-V4.1-Flash · High`）；点「最高」后徽标变「最高」、`--buxu-effort-pos: 100%`、官方 `title` 变 `· Max`。
+  - 选择器体检：`lib/client.js` 的 53 个 `[class*='...']` 依赖在 0.4.0-rc.1 存活 51 个，失效 2 个（`composerCard` / `inputCard` 是已无引用的死常量）；10 个 `[class$='...']` 后缀依赖对应类名仍在（`xxx_logoRow`、`xxx_newSession`、`xxx_header`、`viewTabs`、`tabLabel` 等）。
+- 根因在 `app.asar/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js`：`loadProfileDirectory()` 的 `evaluatePluginCompatibility(bundleManifest, exemptions)` 不通过即 `throw` → `skippedBundles`；`preflight()` 也把不满足的行 `disabled = true`。0.4 另提供 `compatibility.json` 精确版本豁免（`dsh plugin allow-version`），但正确做法是更新插件声明，未给本机加豁免。
+- `npm run check` 6 个 `lib/` 脚本语法通过。
+
 ## 0.21.1 — 折叠回复展开时补扫对话头像（2026-12-25）
 
 ### 修复

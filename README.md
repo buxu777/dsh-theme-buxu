@@ -34,7 +34,7 @@
 dsh plugin --profile desktop add dsh-theme-buxu
 ```
 
-装好后到 DSH「设置 → 不虚 · 质肤」换配色。其他安装方式（GitHub / Release tgz / 本地目录 / 卸载）见[下方安装](#安装)；要求 DSH `^0.3.0-alpha.1`。
+装好后到 DSH「设置 → 不虚 · 质肤」换配色。其他安装方式（GitHub / Release tgz / 本地目录 / 卸载）见[下方安装](#安装)；要求 DSH `>=0.3.0-alpha.1`（0.3.x / 0.4.x 均可）。
 
 **觉得好用？给个 [⭐ Star](https://github.com/buxu777/dsh-theme-buxu) 就是最好的支持。** 遇到问题或有想要的功能，欢迎到 [Issues](https://github.com/buxu777/dsh-theme-buxu/issues) 提。
 
@@ -297,7 +297,7 @@ dsh plugin --profile desktop remove dsh-theme-buxu
 
 ## 兼容性
 
-- `engines.dsh`: `^0.3.0-alpha.1`（在 DSH 0.3.0-rc.2 上开发与验证；rc.3 / rc.4 上完成运行时复核：插件加载、6 个官方槽占位与配置 schema 均正常）。
+- `engines.dsh`: `>=0.3.0-alpha.1`（在 DSH 0.3.0-rc.2 上开发与验证；rc.3 / rc.4 上完成运行时复核：插件加载、6 个官方槽占位与配置 schema 均正常；0.4.0-rc.1 复核：DSH 0.4 新增 `engines.dsh` 兼容性预检，旧范围 `^0.3.0-alpha.1` 会整包跳过，放宽后正常加载，主题 token、思考强度滑条、团队浮层与头像挂载点均在；0.4 把模型触发器档位节点 `_triggerEffort` 改名为 `_triggerCaption`，已双名兼容）。
 - 插件引用的 `--dsw-*` token 已对 DSH 0.3.0-rc.4 客户端包逐项核对：不存在的旧变量名已替换为官方 `--dsw-alias-state-error-primary`，错误边界面板完全使用写死颜色（不依赖 token）。
 - 主题 token 通过官方 `--dsw-alias-*` 注入；会话按钮使用官方槽（`conversation.chat.user-actions`、`conversation.session.header.utilities`、`sidebar.session.row.leading`、`sidebar.panellist`、`sidebar.footer.action`、`shell.overlay`、`settings.section`）。
 - 标题栏「余笺」通过可选的 `ctx.inject(['webServer', 'deepseekAccount'])` 挂载；缺少任一服务（如非 Web profile）时静默不挂载，主题和其它功能照常。DSH 0.3.0-rc.4 上已实测余额 / 今日用度 / 峰谷 / 刷新 / 开关 / 深浅配色。

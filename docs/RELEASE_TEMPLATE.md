@@ -36,7 +36,7 @@
 - **命令行**：`dsh plugin --profile desktop add dsh-theme-buxu@X.Y.Z`
 - 刚发版 24 小时内 pnpm 可能解析到旧版；急着用请装本页下方的 `dsh-theme-buxu-X.Y.Z.tgz`。
 
-**兼容性**：DSH `^0.3.0-alpha.1`（本版在 DSH 0.3.0-rc.x 验证过）。
+**兼容性**：DSH `>=0.3.0-alpha.1`（0.3.x / 0.4.x 可用，本版在 DSH 0.4.0-rc.1 验证过）。
 
 ---
 
@@ -63,7 +63,7 @@
 - **命令行**：`dsh plugin --profile desktop add dsh-theme-buxu@0.21.1`
 - 或在本页附件下载 `dsh-theme-buxu-0.21.1.tgz`。
 
-**兼容性**：DSH `^0.3.0-alpha.1`。
+**兼容性**：DSH `>=0.3.0-alpha.1`。
 
 ---
 
