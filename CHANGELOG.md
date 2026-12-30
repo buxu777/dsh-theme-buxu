@@ -2,6 +2,26 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.21.3 — 适配 DSH 0.4.0-rc.2 的 CSS Modules 新类名：修复操作栏常显/代码块/防重影/移除按钮，并同步安装文档（2026-12-31）
+
+### 修复
+
+- **DSH 0.4（0.4.0-rc.1 / rc.2）把 CSS Modules 类名生成规则从 `_hash_name` 改为 `hash_name`**（如 `_9x8YkG_actions` → `_1KfHza_actions`、`_9x8YqG_language` → `_9x8YqG_language` 同形但旧匹配 `[class*='_language_']` 因尾部下划线缺失而失效）。`lib/client.js` 里依赖旧类名的规则在 0.4.0-rc.2 全部匹配不到；现已改为新旧双兼容（`:is([class*='_old_'], [class$='_new'])` 等，0.3 行为不变）：
+  - **消息操作栏常显失效**：`[class*='_actions_']:is([data-clock='start'],[data-clock='end'])` 只匹配旧名，0.4 下旧消息操作栏在 `[data-actions-reveal='hover']` 中又回到 `opacity:0` 只有悬停才出现；改为匹配 `[class*='_actions_']` + `[class$='_actions']`（仍按 `data-clock` 限定，不碰按钮 hover/布局/头像），并保留 reduced-motion 下 transition:none。
+  - **代码块头部样式失效**：`_language_` / `_header_` / `_actions_` / `_action_` 改为同时匹配 `[class$='_language']`、`[class$='_header']`、`[class$='_actions']`、`[class$='_action']`（`CodeCard` 的 `twcAya_header` / `twcAya_language` / `twcAya_actions` / `twcAya_action`；`code_viewer` 的 `_9x8YqG_*`），恢复语言标签字重/字距、操作按钮 hover 淡底与焦点环、间距 6px。
+  - **Shimmer 重影防层失效**：旧 `[class*='_decoration_']` / `_sweep_` / `_highlight_` 改为 `[class*='_decoration']` / `[class*='_sweep']` / `[class*='_highlight']`（覆盖 `_0KdI3W_decoration` / `_sweep` / `_highlight`；`_highlight` 前后带下划线不会命中无关的 `-highlight` 类）；同时保留装饰层后代文字透明兜底。
+  - **附件移除按钮类名兜底失效**：`_remove_` → `:is([class*='_remove_'], [class$='_remove'])`（`yTDIAG_remove` 等）；原有 aria-label 路径保留。
+- **安装文档与 0.21.2 发布物不一致**：`README.md` 的 npm 显式版本、Release tgz 链接与更新说明仍停在 0.21.1；`market/buxu777__dsh-theme-buxu.yml` 的 tarball 也仍是 v0.21.1、英文简介缺 `(不虚质肤)`。本次同步到 0.21.3，并补上 0.21.2 / 0.21.3 的说明；`docs/RELEASE_TEMPLATE.md` 的示例版本保持不变（纯模板）。
+- 版本 0.21.2 → 0.21.3（patch：仅兼容性修复 + 文档同步，无功能/配置改动）。
+
+### 验证
+
+- `node --check lib/client.js` exit 0；`btcheck.cjs` 全部通过（CSS 注释 133 对、花括号 282 对）；`npm run check` 6 个 `lib/` 脚本通过。
+- 隔离实例（DSH 0.4.0-rc.2，`DSH_HOME=E:\DSH\_buxu_040_compat_20261228\home`，`dsh --profile web --host 127.0.0.1 --port 42941 --no-open`，无头 Edge CDP）：主题正常加载：`<html data-dsh-theme-buxu="tanjin" data-buxu-paper="on" data-buxu-glass="soft">`，style 134KB；触发器徽标 1 个，中文档位「最高」（官方 `span._9r0rkG_triggerCaption` 被隐藏、`title` 保持官方文本）；模型菜单打开后 `data-buxu-effort-slider` 存在且可读（关闭/低/高/最高），团队行为「智能体团队协作：关闭」；页面无 JS 异常、无控制台错误。
+- 同一 0.4.0-rc.2 隔离页内合成 DOM 实测修复前后：新类名 `_1KfHza_actions[data-clock=end]` 位于 `[data-actions-reveal=hover]` 内，修复前 computed opacity=0，修复后=1；`twcAya_language` 字重 400→500、字距 normal→0.22px；`twcAya_actions` gap 4px→6px；`_0KdI3W_decoration` / `_0KdI3W_highlight` display none；无关的 `_nsPyG_dsh-plugin-highlight`（注意是连字符）仍为 block 未被误伤；旧类名样式行为保持。
+- 离线回归（真实 `lib/client.js` + Chromium）：`verify_trigger.py`、`verify_trigger_edges.py`、`behave2.py`、`behave3.py`、`verify_zh.py`、`verify_busy_edges.py`、`verify_fallback.py`、`verify_sweep.py`、`flicker_compare.py`、`bounce_compare.py` 全 exit 0；`team_hover.py` 35/35；`avatar-check/harness.py` ALL PASS（69 项）。热重载单测 12/12；余笺/host 单测 15/15。
+- 发布物核对：修复后 `npm run pack:dry` 15 文件、约 480 kB；发布后 npm 官方源 tgz 与 GitHub Release 资产逐字节一致；市场条目 tarball 更新到 v0.21.3。
+
 ## 0.21.2 — 适配 DSH 0.4.0-rc.1：engines.dsh 放宽为 >=0.3.0-alpha.1（2026-12-28）
 
 ### 修复

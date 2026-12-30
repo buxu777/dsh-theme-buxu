@@ -213,7 +213,7 @@ Windows 桌面标题栏右侧（「应用 / 编辑」同一行、窗口按钮左
 dsh plugin --profile desktop add dsh-theme-buxu
 ```
 
-> 注：`dsh plugin add` 走 pnpm；据 awesome-dsh-plugin 的贡献指南，pnpm 11 可能暂时解析到发布超过 24 小时的版本。刚发版后急着要新版，请直接用下面的 GitHub / Release 安装方式，或显式写 `dsh-theme-buxu@0.21.1`。
+> 注：`dsh plugin add` 走 pnpm；据 awesome-dsh-plugin 的贡献指南，pnpm 11 可能暂时解析到发布超过 24 小时的版本。刚发版后急着要新版，请直接用下面的 GitHub / Release 安装方式，或显式写 `dsh-theme-buxu@0.21.3`。
 
 命令行从 GitHub 安装：
 
@@ -224,7 +224,7 @@ dsh plugin --profile desktop add github:buxu777/dsh-theme-buxu
 或从 Release 的 tgz 安装：
 
 ```sh
-dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.21.1/dsh-theme-buxu-0.21.1.tgz
+dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.21.3/dsh-theme-buxu-0.21.3.tgz
 ```
 
 从本地目录安装：
@@ -241,7 +241,7 @@ dsh plugin --profile desktop remove dsh-theme-buxu
 
 修改客户端代码后在弹窗点「刷新页面」；只改了插件代码也可以点「热重载插件」原地生效（实测点确认到页面刷新完约 3–4 秒，不关 DSH；需要 DSH 自带 HMR 服务，旧版本会提示改用「重启应用」）；包元数据或注入声明改动仍需重启 DSH。
 
-0.21.1 更新：修复折叠回复展开后头像不补扫的问题——当「折叠时的回复」设为「仅最终回答」时，点开历史折叠过程组后自动补回中间段头像，并恢复首/中/尾尺寸标记（40 / 18 / 40）；同时保留 0.21.0 的「热重载插件」等全部能力。详见 CHANGELOG。
+0.21.3 更新：适配 DSH 0.4.0-rc.2 的 CSS Modules 新类名（`hash_name`）——修复消息操作栏「常显」、代码块头部语言标签/按钮样式、扫光防重影、附件移除按钮在 0.4 下失效；0.3 旧类名同时保留兼容。并同步 0.21.1 折叠回复展开补扫头像、0.21.2 放宽 `engines.dsh` 与触发器档位兼容的全部修复；详见 CHANGELOG。
 
 0.21.0 更新：右上角刷新/重启弹窗加入「热重载插件」——借 DSH 自带 HMR 在当前进程内换掉本插件模块并刷新页面，实测约 3–4 秒、不关闭 DSH（其中普通页面刷新约 2.5 秒）；先做语法/相对导入预检再替换，失败不破坏旧版本；弹窗改为「刷新页面 / 热重载插件 / 重启应用」三项并带风险二次确认。详见 CHANGELOG。
 
@@ -297,7 +297,7 @@ dsh plugin --profile desktop remove dsh-theme-buxu
 
 ## 兼容性
 
-- `engines.dsh`: `>=0.3.0-alpha.1`（在 DSH 0.3.0-rc.2 上开发与验证；rc.3 / rc.4 上完成运行时复核：插件加载、6 个官方槽占位与配置 schema 均正常；0.4.0-rc.1 复核：DSH 0.4 新增 `engines.dsh` 兼容性预检，旧范围 `^0.3.0-alpha.1` 会整包跳过，放宽后正常加载，主题 token、思考强度滑条、团队浮层与头像挂载点均在；0.4 把模型触发器档位节点 `_triggerEffort` 改名为 `_triggerCaption`，已双名兼容）。
+- `engines.dsh`: `>=0.3.0-alpha.1`（在 DSH 0.3.0-rc.2 上开发与验证；rc.3 / rc.4 上完成运行时复核：插件加载、6 个官方槽占位与配置 schema 均正常；0.4.0-rc.1 / rc.2 复核：DSH 0.4 新增 `engines.dsh` 兼容性预检，旧范围 `^0.3.0-alpha.1` 会整包跳过，放宽后正常加载，主题 token、思考强度滑条、团队浮层与头像挂载点均在；0.4 把模型触发器档位节点 `_triggerEffort` 改名为 `_triggerCaption`，已双名兼容；0.4 的 CSS Modules 类名由 `_hash_name` 改为 `hash_name`，操作栏/代码块/扫光/移除按钮等选择器已新旧双兼容，见 0.21.3）。
 - 插件引用的 `--dsw-*` token 已对 DSH 0.3.0-rc.4 客户端包逐项核对：不存在的旧变量名已替换为官方 `--dsw-alias-state-error-primary`，错误边界面板完全使用写死颜色（不依赖 token）。
 - 主题 token 通过官方 `--dsw-alias-*` 注入；会话按钮使用官方槽（`conversation.chat.user-actions`、`conversation.session.header.utilities`、`sidebar.session.row.leading`、`sidebar.panellist`、`sidebar.footer.action`、`shell.overlay`、`settings.section`）。
 - 标题栏「余笺」通过可选的 `ctx.inject(['webServer', 'deepseekAccount'])` 挂载；缺少任一服务（如非 Web profile）时静默不挂载，主题和其它功能照常。DSH 0.3.0-rc.4 上已实测余额 / 今日用度 / 峰谷 / 刷新 / 开关 / 深浅配色。
