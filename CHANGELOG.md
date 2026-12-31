@@ -2,6 +2,24 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.22.1 — 默认对话头像尺寸 26 px → 48 px（2026-12-31）
+
+### 调整
+
+- **默认对话头像尺寸由 26 px 改为 48 px**（用户反馈「头像再放大一点点」）：助手首/尾段头像与「我」的头像默认边长 48 px，对应气泡留白 56 px、垂直居中偏移 top −12 px、默认 12% 圆角约 6 px；多段回复中间段仍保持原有 18 px 基准（随正文字号微调）不变。用户在设置页手动调过的头像尺寸不受影响；范围仍为 18–56 px。
+- 同步三处默认值，避免新配置回落到旧尺寸：
+  - `lib/client.js` 的 `GEO_DEFAULTS.avatarSize` 与 `DEFAULTS_FOR_UI()`（「恢复全部默认」）26 → 48；
+  - `lib/index.js` 的 Host schema `avatarSize.default` 26 → 48（否则未保存过该项的配置会被 Host 端默认值 26 覆盖客户端默认）；
+  - 更新 `lib/client.js` 中 48 px 下的圆角说明注释与 `README.md` 默认值说明。
+- 版本 0.22.0 → 0.22.1（patch：仅默认尺寸与随之同步的默认值/文档，无新逻辑）。
+
+### 验证
+
+- `npm run check` 全部通过（退出码 0）；`btcheck.cjs` 全部通过（283 对花括号）；`yujian/host` 单测 15/15。
+- 离线 Chromium harness（真实 `lib/client.js`，配置不提供 `avatarSize`，走默认值）：首/尾段助手头像 `48px`、`top -12px`、`padding-left 56px`，中间段 `18px / top 3px / opacity 0.8`、留白保持 56px；用户头像 `right: -56px`（= avatarSize+8）；全部助手头像仍为 `data:image/gif`，无 JS 报错。
+- 既有 `avatar-check/harness.py` 回归全套 **ALL PASS**（显式 avatarSize 40 的全场景：首尾大小、中间缩小、禁用/启用、字号增量、会话切换、空闲零 DOM 写入）。
+- Host schema 默认值核对：`avatarSize: z.number().min(18).max(56).step(1).default(48)`；本机桌面配置 `cordis.patch.yml` 的 `avatarSize` 已为 48。
+
 ## 0.22.0 — 默认助手头像改为动态鲸鱼 GIF；插件页新增 GitHub 点星与反馈入口（2026-12-31）
 
 ### 新增
