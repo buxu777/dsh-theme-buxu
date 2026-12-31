@@ -2,6 +2,40 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.22.0 — 默认助手头像改为动态鲸鱼 GIF；插件页新增 GitHub 点星与反馈入口（2026-12-31）
+
+### 新增
+
+- **默认助手头像改为透明底动态鲸鱼 GIF**：助手默认头像由静态 PNG 鲸鱼换成 256×256、40 帧 / 20fps / 2 秒循环的透明底 GIF（内联 base64，约 193 KB），带气泡动效。用户默认头像（黄底墨镜笑脸 PNG）不变。自定义头像上传（PNG/JPEG/WebP 裁剪）与「恢复默认」「最近使用」逻辑不变；统一由 `builtinAvatarUrl()` 按类型给出 `data:image/gif`（助手）/ `data:image/png`（用户），CSS 兜底与 JS 回落共用同一份内置图。
+- **插件页顶部新增「GitHub 点星」与「反馈 / 建议」入口**（`lib/client.js` + 新增 Host 模块 `lib/community.js`）：
+  - `GET /dsh-theme-buxu/community.json`：读取仓库星数、当前账号是否已点星、凭据来源与诊断信息（插件版本 / DSH 版本 / 系统）；
+  - `POST /dsh-theme-buxu/star`：点星 / 取消点星，成功后重读星数与状态；
+  - `POST /dsh-theme-buxu/feedback`：以本机 GitHub 身份创建 issue，按类型自动带 `bug` / `enhancement` / `question` 标签。
+  - 凭据顺序：`GH_TOKEN` / `GITHUB_TOKEN` 环境变量 → 本机 `gh auth token`；只在 Host 进程内存中使用，不下发前端、不写文件、不打印日志。所有写入型 POST 校验同源头 + 自定义头 `x-buxu-community: 1`，限制请求体 32 KB、标题 2–120 字、描述 5–6000 字、联系方式 ≤120 字；页面内反馈 15 秒冷却。
+  - 无凭据降级：读星数仍可用（匿名 API，60 秒缓存）；点星降级为打开/复制作仓库链接；反馈改为生成本地 Markdown 草稿（含基础诊断），可复制或打开 GitHub 预填 issue 页面。
+  - 页面细节：页头右侧 `★ 星数 / ☆ 点星 / 反馈·建议`；登录状态检查期间按钮显示「… 检查登录」并禁用，避免误判为未登录；切换侧栏页面再返回时保留草稿与展开状态；提交成功后清空表单。
+- 版本 0.21.3 → 0.22.0（minor：两个用户可感知的新功能）。`package.json` 的 `files` / `check` 加入 `lib/community.js`。
+
+### 验证
+
+- `npm run check` 全部脚本通过（退出码 0）；`btcheck.cjs` 全部通过（283 对花括号）；既有 `yujian/host` 单测 15/15。
+- Host 离线单测 33/33 通过（凭据解析与优先级、匿名/登录态读取与缓存、点星 PUT/DELETE、反馈 POST、401/403/422/超时/500 错误文案、输入长度校验、issue URL 白名单、同源头校验 `x-buxu-community` 与 `dsh-app://app`、请求体超限 413、畸形 JSON 400、反馈 15 秒冷却 429 等）。
+- 动态头像真机验证（离线 Chromium harness + 真实 `lib/client.js`）：
+  - 解码 GIF：`GIF89a`、256×256、40 帧、每帧 50 ms 共 2 秒、`loop=0`、各帧透明比例约 73–74%、disposal=2；首/中/尾帧可正常渲染。
+  - 计算样式：所有助手头像 `background-image` 为 `data:image/gif`，用户头像仍为 `data:image/png`；尺寸 `40px`（首尾）/`18px`（中间）、`border-radius: 26%`、`contain` / `no-repeat` 不变，零报错。
+  - 动画实测：间隔 450 ms 截取头像区域三次，图像字节与哈希均不同（`ANIMATED: True`）；插入 40 条助手消息 + observer 约 182 ms。
+  - 既有 `avatar-check/harness.py` 全套 **ALL PASS**（首尾大小、中间大小、禁用/启用、字号增量、会话切换、空闲零 DOM 写入）。
+- 社区功能真机（隔离 DSH 0.4.0-rc.2 实例 + 无头 Edge）：
+  - 隔离实例真实路由 `GET /dsh-theme-buxu/community.json` 返回 `200`：`connected: true`、`credentialSource: "gh"`、`viewer.login: "buxu777"`、`repo.stars: 1`、`viewer.starred: true`。
+  - UI 测试 27/27（表单校验、类型选择、提交、issue 链接、点星/取消切换、断连降级、复制提示等，写请求均由浏览器拦截模拟）；补充测试 16/16（窄屏 900px 不溢出、侧栏折叠、浅色豆沙配色可读、502/422 错误提示且保留表单、切页草稿保留、真实路由非法请求 400/403/413）；加载竞态测试 7/7（延迟 3.5 秒返回状态时按钮显示检查登录并禁用，返回后恢复）。
+  - 真实 401 路径：用无效 token 调真实 GitHub API，点星/反馈均返回「GitHub 凭据无效或已过期…」提示，未崩溃、未误报成功、未写入。
+- 主实例：`community.json / star / feedback` 已由 404 变为 401（新 Host 路由已加载，未登录请求被认证层拒绝）；主窗口页面需刷新/热重载后出现新入口。
+
+### 说明
+
+- 发布物体积：`lib/client.js` 因内联 GIF 由约 820 KB 增至约 1.07 MB（tgz 约增加 194 KB）。
+- 本次未真实创建 GitHub issue 或执行点星写操作（留待用户验收时按需确认）。
+
 ## 0.21.3 — 适配 DSH 0.4.0-rc.2 的 CSS Modules 新类名：修复操作栏常显/代码块/防重影/移除按钮，并同步安装文档（2026-12-31）
 
 ### 修复

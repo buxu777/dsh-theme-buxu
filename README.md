@@ -213,7 +213,7 @@ Windows 桌面标题栏右侧（「应用 / 编辑」同一行、窗口按钮左
 dsh plugin --profile desktop add dsh-theme-buxu
 ```
 
-> 注：`dsh plugin add` 走 pnpm；据 awesome-dsh-plugin 的贡献指南，pnpm 11 可能暂时解析到发布超过 24 小时的版本。刚发版后急着要新版，请直接用下面的 GitHub / Release 安装方式，或显式写 `dsh-theme-buxu@0.21.3`。
+> 注：`dsh plugin add` 走 pnpm；据 awesome-dsh-plugin 的贡献指南，pnpm 11 可能暂时解析到发布超过 24 小时的版本。刚发版后急着要新版，请直接用下面的 GitHub / Release 安装方式，或显式写 `dsh-theme-buxu@0.22.0`。
 
 命令行从 GitHub 安装：
 
@@ -224,7 +224,7 @@ dsh plugin --profile desktop add github:buxu777/dsh-theme-buxu
 或从 Release 的 tgz 安装：
 
 ```sh
-dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.21.3/dsh-theme-buxu-0.21.3.tgz
+dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.22.0/dsh-theme-buxu-0.22.0.tgz
 ```
 
 从本地目录安装：
@@ -240,6 +240,8 @@ dsh plugin --profile desktop remove dsh-theme-buxu
 ```
 
 修改客户端代码后在弹窗点「刷新页面」；只改了插件代码也可以点「热重载插件」原地生效（实测点确认到页面刷新完约 3–4 秒，不关 DSH；需要 DSH 自带 HMR 服务，旧版本会提示改用「重启应用」）；包元数据或注入声明改动仍需重启 DSH。
+
+0.22.0 更新：默认助手头像换成透明底动态鲸鱼 GIF（256×256、40 帧、2 秒循环，带气泡动效）；插件页右上方新增「GitHub 点星」与「反馈 / 建议」入口——点星与反馈都由本机 DSH 的 Host 侧经 GitHub API 完成（复用本机 `gh` 登录态，无凭据时降级为打开仓库或复制反馈内容），浏览器再也不用直连 github.com。同时保留 0.21.3 对 DSH 0.4.0-rc.2 CSS Modules 新类名的全部适配；详见 CHANGELOG。
 
 0.21.3 更新：适配 DSH 0.4.0-rc.2 的 CSS Modules 新类名（`hash_name`）——修复消息操作栏「常显」、代码块头部语言标签/按钮样式、扫光防重影、附件移除按钮在 0.4 下失效；0.3 旧类名同时保留兼容。并同步 0.21.1 折叠回复展开补扫头像、0.21.2 放宽 `engines.dsh` 与触发器档位兼容的全部修复；详见 CHANGELOG。
 
