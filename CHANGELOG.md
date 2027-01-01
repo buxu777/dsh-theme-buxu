@@ -6,7 +6,7 @@
 
 ### 新增
 
-- **插件页右上角新增更新按钮**（`lib/client.js` 的 `UpdateButton`，放在页头右上操作组、点星 / 反馈左侧；主区 `main` 槽改为把客户端 `ctx` 传入 `BuxuPanelPage`）：
+- **插件页页头新增更新按钮**（`lib/client.js` 的 `UpdateButton`，紧跟保存状态徽标、位于点星 / 反馈左侧；主区 `main` 槽改为把客户端 `ctx` 传入 `BuxuPanelPage`；页头右侧仍由 `.bp-community{margin-left:auto}` 的点星 / 反馈组占据）：
   - 打开插件页检查一次，发现新版时按钮变成强调色的 **`↑ 更新到 vX.Y.Z`**（描边 + 淡强调底色 + tooltip `当前 vX → vY，点击一键更新`）；无更新为低对比 `✓ 已是最新`（tooltip 带当前版本）；检查中为 `↻ 检查更新…`；更新中禁用并转圈，按钮下方一行进度（下载 / 安装百分比、官方步骤或「正在验证新版」）；成功 `✓ 已更新到 vX`；需重启 `已安装 vX，重启 DSH 后生效`（按钮禁用，不自动重启）；失败 `更新失败 · 重试` 并显示原因；不可更新为 `↑ 有新版本 vX` + 说明。
   - 有更新时点一下就更新，**不再二次确认**；更新中不弹模态框，也不挡设置项。自动检查失败静默不打扰（回到中性 `↻ 检查更新`），只有手动点击检查失败才提示原因。
   - 发现新版后若两条官方通道都拒绝本地 `link:` 安装：按钮显示 `↑ 有新版本 vX`，下方一行说明「本地链接安装不支持一键更新：请先在本地仓库拉取新版本，再点右上角『热重载插件』；或到发布页手动安装」，并给「打开发布页」入口；**不自动迁移或改动本地仓库 / profile**。
@@ -19,7 +19,8 @@
   3. 本地 `link:` / `file:` 或 Git 安装：`pluginManager` 侧识别为非 registry 安装，给出不支持提示（见上）；不做任何自动迁移。
   4. 两条官方通道都拿不到时提示「未找到可用的更新通道」，并给发布页入口。
 - **装好后走现有「热重载插件」链路**（`POST /dsh-theme-buxu/hot-reload`，带 `x-buxu-hot-reload: 1`）原地换新代码再自动刷新页面；HMR 返回 `queued` 时轮询 `/dsh-theme-buxu/hot-reload-status` 等新实例（最长 20 秒）；热重载失败或提示需重启时仍显示「已更新到 vX，重启 DSH 后生效」类提示，不自行杀进程。组件在更新期间被 HMR 卸载也不影响后续刷新（成功回调不依赖组件仍挂载）。
-- **页头样式**（`panelCss()`）：`.bp-head-actions`、`.bp-update` / `.bp-update-btn`（`is-muted` / `is-available` / `is-done` / `is-warn` / `is-error`）、转圈 `.bp-update-spin`、进度行 `.bp-update-note` 与 `.bp-update-open` 链接；全部沿用主题语义 token / 强调色并带兜底值，总开关关闭时仍可读。
+- **点星按钮文案**（`CommunityBar`）：把抽象「点星」改成用途明确的 **`☆ 给作者 GitHub 点亮星星`**，已点星后为 `★ 已给作者 GitHub 点亮星星`（保留强调色）；tooltip 改为「给作者 GitHub 点亮星星（点击 Star）」，取消时提示「已给作者 GitHub 点亮星星；点击取消」；`aria-label` 同步。
+- **页头样式**（`panelCss()`）：`.bp-update` / `.bp-update-btn`（`is-muted` / `is-available` / `is-done` / `is-warn` / `is-error`）、转圈 `.bp-update-spin`、进度行 `.bp-update-note` 与 `.bp-update-open` 链接；更新按钮下的提示行左对齐（与按钮同起点），全部沿用主题语义 token / 强调色并带兜底值，总开关关闭时仍可读。
 - **隐私说明**：README 的「隐私」「隐私与兼容性」「设计原则」等段同步：新增打开插件页时每 ≤6 小时一次的匿名 npm 版本查询（只带包名与固定 UA），其余只读联网行为不变；更新安装只走官方通道。
 - 版本 0.24.0 → 0.25.0（minor：新增更新按钮与检查路由，配置字段无增删）。
 
@@ -30,6 +31,7 @@
 - 隔离实例（DSH 0.4.0-rc.2，独立 `DSH_HOME`，`dsh web --port 42951`，Junction 指向源码）状态与流程回归 **44/44** 通过：真实 `/dsh-theme-buxu/update.json` 返回 `{ current: "0.25.0", latest: "0.24.0", updateAvailable: false }`，初始检查自动请求、手动重查带 `force=1`；自动检查失败静默 / 手动失败提示并重试恢复；市场通道全流程（capabilities → GET updates → POST updates 202 → operations 轮询 45% → verifying → succeeded refreshRequired → 热重载 POST 头 `x-buxu-hot-reload: 1` → 刷新后 mock 返回新版并显示 `✓ 已是最新`）；市场失败显示「更新失败 · 重试 + 磁盘空间不足」且不触发热重载；`restartRequired` 显示「已安装 v0.25.0，重启 DSH 后生效」且按钮禁用、不热重载；真实 `pluginManager` 对本地 `link:` 安装返回不适用并提示、不热重载；900px 窄屏不横向溢出、按钮位于点星左侧。
 - `pluginManager` 通道回归（`update_pm_test.py`）**21/21** 通过：`listBundles` 实参确认为 `{"options":{}}`，`listVersions` 带 `name` + `options`，`updateBundle` 带目标版本、`requestId` 与 `registry`；成功后调用热重载并刷新；`application:'failed'` + 恢复旧版时显示失败原因与「已恢复到 v0.24.0」、不热重载；`restart-required` 只提示重启；`listVersions` 标记 `incompatible` 的目标不会触发 `updateBundle` 并给出提示。
 - 隔离实例上对真实 `hot-reload` 路由的实测：`POST /dsh-theme-buxu/hot-reload` 返回 `{"ok":true,"outcome":"reloaded"}`，实例 id 变更（未重启进程）；页面无 pageerror / 应用 console error（mock 的 404/502 资源状态日志除外）。截图：`E:\DSH\_work\2027-01-01_buxu-panel-redesign\up-0*.png`。
+- 页头位置与点星文案回归（用户标注调整后）：1280 / 1376 / 1200 / 1000 / 900 / 820 / 760 / 700 宽度均无横向溢出、更新按钮与社区组不重叠；更新按钮紧跟保存状态（间隔约 12px），社区组仍右对齐；未点星 `☆ 给作者 GitHub 点亮星星` 与已点星 `★ 已给作者 GitHub 点亮星星` 两种文案、tip / aria-label 均已核对；更新提示行展开时位于按钮正下方、900px 时社区组自动换到下一行不重叠；更新流程 44/44 与 pluginManager 通道 21/21 回归仍全部通过。截图：`hdr-01` ~ `hdr-11`（`E:\DSH\_work\2027-01-01_buxu-panel-redesign\`）。
 - 未验证：真实 npm 已发布新版（当前 npm latest 仍是 0.24.0 < 本地 0.25.0，无法对真实 registry 触发「可更新」）；真实 registry 安装态下的 `updateBundle` 由 mock 远程响应验证，未在真机执行真实安装（本机为 `link:` 安装且官方通道按设计拒绝）。
 
 ## 0.24.0 — 插件页精简：对话头像置顶、整体配色一横排、推理条缩到 5 个预设、取消「质感与排版」（2027-01-01）
