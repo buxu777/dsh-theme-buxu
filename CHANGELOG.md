@@ -2,6 +2,36 @@
 
 本项目所有重要变更记录于此。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.25.0 — 插件页右上角「检查更新 / 一键更新」，装好后走热重载原地生效（2027-01-01）
+
+### 新增
+
+- **插件页右上角新增更新按钮**（`lib/client.js` 的 `UpdateButton`，放在页头右上操作组、点星 / 反馈左侧；主区 `main` 槽改为把客户端 `ctx` 传入 `BuxuPanelPage`）：
+  - 打开插件页检查一次，发现新版时按钮变成强调色的 **`↑ 更新到 vX.Y.Z`**（描边 + 淡强调底色 + tooltip `当前 vX → vY，点击一键更新`）；无更新为低对比 `✓ 已是最新`（tooltip 带当前版本）；检查中为 `↻ 检查更新…`；更新中禁用并转圈，按钮下方一行进度（下载 / 安装百分比、官方步骤或「正在验证新版」）；成功 `✓ 已更新到 vX`；需重启 `已安装 vX，重启 DSH 后生效`（按钮禁用，不自动重启）；失败 `更新失败 · 重试` 并显示原因；不可更新为 `↑ 有新版本 vX` + 说明。
+  - 有更新时点一下就更新，**不再二次确认**；更新中不弹模态框，也不挡设置项。自动检查失败静默不打扰（回到中性 `↻ 检查更新`），只有手动点击检查失败才提示原因。
+  - 发现新版后若两条官方通道都拒绝本地 `link:` 安装：按钮显示 `↑ 有新版本 vX`，下方一行说明「本地链接安装不支持一键更新：请先在本地仓库拉取新版本，再点右上角『热重载插件』；或到发布页手动安装」，并给「打开发布页」入口；**不自动迁移或改动本地仓库 / profile**。
+- **Host 只读更新检查路由**（新增 `lib/update.js`，在 `lib/index.js` 挂载；`package.json` 的 `files` 与 `check` 脚本已加入该文件）：
+  - `GET /dsh-theme-buxu/update.json[?force=1]`：只接受 GET，同源校验，复用 `community.js` 的 `isTrustedSameOrigin` 与 `readPluginVersion`；返回 `{ ok, current, latest, updateAvailable, checkedAt, source, releaseUrl }`，失败时返回 `{ ok:false, current, checkedAt, error }`。
+  - 当前版本读包内 `package.json`；最新版本查询 npm 官方源 `registry.npmjs.org/dsh-theme-buxu/latest`，失败回退 `registry.npmmirror.com`（每次 6 秒超时）；自实现语义化版本解析与比较（含预发布、构建元数据、前导零校验）。Host 进程内存缓存 6 小时（失败缓存 60 秒），`?force=1` 强制重查；并发请求合并为一次上游查询；命中缓存时若磁盘上的 `package.json` 版本已变（刚更新完），按新版本重新比较 `updateAvailable`。只查询写死的包名，不带账号、设备或本机信息。
+- **一键更新复用官方通道，插件自己不写文件**：
+  1. **dshmarket 公开 Update API v1**：`GET /dsh-market/api/v1/capabilities` 探测 → `GET /updates?name=dsh-theme-buxu&force=1` → `POST /updates { packageName }` → 轮询 `GET /operations?operationId=…`，显示真实 `progress.percent` 与 verifying 阶段；成功后按 `outcome.refreshRequired` / `restartRequired` 决定热重载或只提示重启；失败显示 `failure.message`（含回滚情况）。
+  2. 市场不可用或判定不可更新时回退 **DSH 内置 `pluginManager`** 客户端远程接口：`listBundles({})`（适配桌面版 0.4.0-rc.2 带可选 `options` 的远程签名；不传会报 `expected 1 argument(s), got 0`）→ `listVersions('dsh-theme-buxu', {})` → 只对 `status:'listed'` 里存在且无 `incompatible` 标记的目标版本调用 `updateBundle(name, version, { requestId, registry })`，并订阅 `plugin-manager/update-state` 显示 检查 / 移除 / 安装 / 恢复步骤；`result.application` 非 `applied` / `restart-required` 时显示诊断，安装失败后若 `restore` 成功则附「已恢复到 v旧版本」；`restart-required` 只提示重启。
+  3. 本地 `link:` / `file:` 或 Git 安装：`pluginManager` 侧识别为非 registry 安装，给出不支持提示（见上）；不做任何自动迁移。
+  4. 两条官方通道都拿不到时提示「未找到可用的更新通道」，并给发布页入口。
+- **装好后走现有「热重载插件」链路**（`POST /dsh-theme-buxu/hot-reload`，带 `x-buxu-hot-reload: 1`）原地换新代码再自动刷新页面；HMR 返回 `queued` 时轮询 `/dsh-theme-buxu/hot-reload-status` 等新实例（最长 20 秒）；热重载失败或提示需重启时仍显示「已更新到 vX，重启 DSH 后生效」类提示，不自行杀进程。组件在更新期间被 HMR 卸载也不影响后续刷新（成功回调不依赖组件仍挂载）。
+- **页头样式**（`panelCss()`）：`.bp-head-actions`、`.bp-update` / `.bp-update-btn`（`is-muted` / `is-available` / `is-done` / `is-warn` / `is-error`）、转圈 `.bp-update-spin`、进度行 `.bp-update-note` 与 `.bp-update-open` 链接；全部沿用主题语义 token / 强调色并带兜底值，总开关关闭时仍可读。
+- **隐私说明**：README 的「隐私」「隐私与兼容性」「设计原则」等段同步：新增打开插件页时每 ≤6 小时一次的匿名 npm 版本查询（只带包名与固定 UA），其余只读联网行为不变；更新安装只走官方通道。
+- 版本 0.24.0 → 0.25.0（minor：新增更新按钮与检查路由，配置字段无增删）。
+
+### 验证
+
+- `npm run check` 通过（退出码 0，含新文件 `lib/update.js`）。
+- Host 单测（`E:\DSH\_work\2027-01-01_buxu-panel-redesign\update_unit_test.mjs`）**20/20** 通过：语义化版本解析 / 比较（预发布、前导零非法拒绝）、npmjs 优先与 npmmirror 回退（HTTP 失败、非法版本、超时中止）、错误信息、6 小时缓存过期、`force=1` 绕过、并发去重、失败短缓存与自动重试、不可读当前版本不发请求、缓存期间磁盘版本变化后的重算，以及 `mountUpdate` 路由的 GET-only / 跨源 403 / 同源 200 / 缓存 / `force=1`。
+- 隔离实例（DSH 0.4.0-rc.2，独立 `DSH_HOME`，`dsh web --port 42951`，Junction 指向源码）状态与流程回归 **44/44** 通过：真实 `/dsh-theme-buxu/update.json` 返回 `{ current: "0.25.0", latest: "0.24.0", updateAvailable: false }`，初始检查自动请求、手动重查带 `force=1`；自动检查失败静默 / 手动失败提示并重试恢复；市场通道全流程（capabilities → GET updates → POST updates 202 → operations 轮询 45% → verifying → succeeded refreshRequired → 热重载 POST 头 `x-buxu-hot-reload: 1` → 刷新后 mock 返回新版并显示 `✓ 已是最新`）；市场失败显示「更新失败 · 重试 + 磁盘空间不足」且不触发热重载；`restartRequired` 显示「已安装 v0.25.0，重启 DSH 后生效」且按钮禁用、不热重载；真实 `pluginManager` 对本地 `link:` 安装返回不适用并提示、不热重载；900px 窄屏不横向溢出、按钮位于点星左侧。
+- `pluginManager` 通道回归（`update_pm_test.py`）**21/21** 通过：`listBundles` 实参确认为 `{"options":{}}`，`listVersions` 带 `name` + `options`，`updateBundle` 带目标版本、`requestId` 与 `registry`；成功后调用热重载并刷新；`application:'failed'` + 恢复旧版时显示失败原因与「已恢复到 v0.24.0」、不热重载；`restart-required` 只提示重启；`listVersions` 标记 `incompatible` 的目标不会触发 `updateBundle` 并给出提示。
+- 隔离实例上对真实 `hot-reload` 路由的实测：`POST /dsh-theme-buxu/hot-reload` 返回 `{"ok":true,"outcome":"reloaded"}`，实例 id 变更（未重启进程）；页面无 pageerror / 应用 console error（mock 的 404/502 资源状态日志除外）。截图：`E:\DSH\_work\2027-01-01_buxu-panel-redesign\up-0*.png`。
+- 未验证：真实 npm 已发布新版（当前 npm latest 仍是 0.24.0 < 本地 0.25.0，无法对真实 registry 触发「可更新」）；真实 registry 安装态下的 `updateBundle` 由 mock 远程响应验证，未在真机执行真实安装（本机为 `link:` 安装且官方通道按设计拒绝）。
+
 ## 0.24.0 — 插件页精简：对话头像置顶、整体配色一横排、推理条缩到 5 个预设、取消「质感与排版」（2027-01-01）
 
 ### 调整

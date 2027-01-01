@@ -19,7 +19,7 @@
 - **诚实的任务进度**：任务条按「已完成 / 进行中 / 待处理」三态分段着色，只写真实完成数（x/y），不拿 0% / 100% 的虚进度催你。
 - **纸纹与玻璃**：深色细密白噪纸纹、浅色同色相颗粒；深色可开「柔和 / 完整」两档玻璃透视，文字对比度守住可读下限。
 - **标题栏「余笺」**：在 Windows 标题栏看 DeepSeek 余额、今日用度与峰谷尺（只读，可关闭）。
-- **隐私**：主题视觉**不联网、零遥测**；唯一联网的是可关闭的「余笺」（只读查询你自己的余额和用量）。
+- **隐私**：主题视觉**不联网、零遥测**；联网的只有三处且都是只读：可关闭的「余笺」（查你自己的余额和用量）、插件页右上角「检查更新」（匿名查询 npm 最新版本号，不带账号或设备标识，Host 缓存 6 小时）、点星 / 反馈（在你点击时才调用 GitHub）。
 
 ![18 套内置配色全览：深色 7 套与浅色 11 套的真实强调色](https://raw.githubusercontent.com/buxu777/dsh-theme-buxu/main/screenshots/v2-palettes-18.png)
 
@@ -196,7 +196,7 @@ Windows 桌面标题栏右侧（「应用 / 编辑」同一行、窗口按钮左
 
 ## 设置页
 
-- 侧栏页签「不虚 · 质肤」（`sidebar.panellist` + `main` 槽，key `buxu`）：页头依次是品牌墨滴、标题与保存状态徽标，右上角是 GitHub 点星 / 反馈建议入口。下方一条**吸顶分区标签**（头像 / 配色 / 推理条 / 布局 / 余笺 / 常规）——点标签平滑滚到对应分区，手工滚动时标签自动跟随视线所在分区。
+- 侧栏页签「不虚 · 质肤」（`sidebar.panellist` + `main` 槽，key `buxu`）：页头依次是品牌墨滴、标题与保存状态徽标，右上角是「检查更新 / 一键更新」、GitHub 点星 / 反馈建议入口。下方一条**吸顶分区标签**（头像 / 配色 / 推理条 / 布局 / 余笺 / 常规）——点标签平滑滚到对应分区，手工滚动时标签自动跟随视线所在分区。
 - 正文是 6 张带图标的圆角卡片，顺序为：**对话头像 → 整体配色 → 推理强度条 → 布局与尺寸 → 标题栏 · 余笺 → 常规**（总开关与恢复全部默认）。每张卡片标题下有一句作用说明，右上角可带当前值小标签（如当前配色名、是否跟随配色）。
 - 配色卡为竖版：色样在上方完整展示，名称单独一行；选中勾在色样右上，鼠标悬停卡片时才在右下出现移除「×」。18 套内置配色排成**一横排**（深色在前、浅色在后），超出部分左右滑动；当前配色会自动滚到可见处。灰阶倾向、透视质感、排印优化仍可在配置字段里保留并生效，但设置页不再暴露这些控件。
 - 推理强度条内置 **5 个预设**：余烬、Codex 蓝紫、绯焰、琥珀、海焰（另有「自定义」与最多 6 个用户自存预设，收在「自定义渐变与预设」折叠小节里）；配色方案自带的推荐值已映射到这 5 个之内。
@@ -228,7 +228,7 @@ dsh plugin --profile desktop add github:buxu777/dsh-theme-buxu
 或从 Release 的 tgz 安装：
 
 ```sh
-dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.24.0/dsh-theme-buxu-0.24.0.tgz
+dsh plugin --profile desktop add https://github.com/buxu777/dsh-theme-buxu/releases/download/v0.25.0/dsh-theme-buxu-0.25.0.tgz
 ```
 
 从本地目录安装：
@@ -244,6 +244,8 @@ dsh plugin --profile desktop remove dsh-theme-buxu
 ```
 
 修改客户端代码后在弹窗点「刷新页面」；只改了插件代码也可以点「热重载插件」原地生效（实测点确认到页面刷新完约 3–4 秒，不关 DSH；需要 DSH 自带 HMR 服务，旧版本会提示改用「重启应用」）；包元数据或注入声明改动仍需重启 DSH。
+
+0.25.0 更新：插件页右上角新增**「检查更新 / 一键更新」**按钮——发现新版时变成强调色的「更新到 vX.Y.Z」，点一下就更新并自动热重载 + 刷新页面；本地 `link:` 安装只提示不支持一键更新并给出发布页入口。详见下文与 CHANGELOG。
 
 0.24.0 更新：插件页再精简——「对话头像」提到最上方，取消「质感与排版」分区（灰阶 / 透视质感 / 排印字段仍保留在配置中生效）；整体配色不再分深浅两段，18 套配色排成一横排、左右滑动即可（当前配色自动滚到可见处）；推理条内置预设从 18 个缩减为 5 个：余烬 / Codex 蓝紫 / 绯焰 / 琥珀 / 海焰，旧配置里选过的老预设仍按原渐变回放、不会再出现在可选列表里。分区标签现为 6 个：头像 / 配色 / 推理条 / 布局 / 余笺 / 常规。详见 CHANGELOG。
 
@@ -286,6 +288,20 @@ dsh plugin --profile desktop remove dsh-theme-buxu
 - 正在生成的回复或工具调用可能被热重载中断，所以点击后先弹二次确认；若 HMR 排队超过 5 秒会显示「已排队」并自动轮询，最长等 20 秒。
 - 什么时候仍需「重启应用」：没有 HMR 的旧版 DSH、改动涉及包元数据 / 注入声明、或有宿主模块被 HMR 标记为必须重启时；这些情况会明确提示，不会假装修好。
 
+## 关于「检查更新 / 一键更新」
+
+插件页右上角、点星 / 反馈左侧有一枚小按钮，平时低调，发现新版本才醒目：
+
+- **检查**：打开插件页时向同源只读路由 `GET /dsh-theme-buxu/update.json` 问一次（`?force=1` 强制重查）。Host 读包内 `package.json` 的当前版本，向 npm 官方源查 `dsh-theme-buxu/latest`，失败回退 `registry.npmmirror.com`，按语义化版本比较后返回 `{ ok, current, latest, updateAvailable, checkedAt, source, releaseUrl }`；Host 内存缓存 6 小时（失败缓存 60 秒）。没有后台定时轮询，请求不带任何账号、设备或本机信息。自动检查失败静默不打扰，只有手动点击后的失败才显示原因。
+- **状态**：`↻ 检查更新`（中性与未检查）→ `✓ 已是最新`（低对比，tooltip 写当前版本）→ `↑ 更新到 v0.25.0`（强调色描边 + 淡强调底色，tooltip 写 `当前 vX → vY，点击一键更新`）→ `正在更新…`（转圈 + 进度行：百分比 / 验证新版 / 官方步骤）→ `✓ 已更新到 vX` 或 `已安装 vX，重启 DSH 后生效` → `更新失败 · 重试` / `有新版本 vX`（附一句原因与「打开发布页」）。有更新时点一下即开始，不再二次确认。
+- **安装通道**：我们的插件只新增只读检查接口，**不新增任何会写文件或改 profile 的 POST 路由**，安装全部交给官方通道：
+  1. 优先 **dshmarket 公开 Update API v1**（`/dsh-market/api/v1/capabilities` → `/updates` → `/operations` 轮询）：按包的实际安装来源选 npm / Release tarball / Git，带真实进度与兼容性回滚；
+  2. 市场不可用或判定不可更新时，回退 **DSH 内置 `pluginManager`**（`listBundles({})` → `listVersions` → `updateBundle`，先检查目标版本对当前 DSH 兼容，再执行；订阅 `plugin-manager/update-state` 显示检查 / 移除 / 安装 / 恢复旧版步骤）；
+  3. 两条官方通道都拒绝本地 `link:` / `file:` 安装：只提示「本地链接安装不支持一键更新」并给出「打开发布页」，**不会**自动替换你的本地仓库或改 profile；需要先在本地仓库拉取新版本，再点右上角「热重载插件」。
+- **装好后**：官方通道报告已应用（`refreshRequired` 或 `plugin-manager` 的 `applied`）时，复用现有「热重载插件」链路（`POST /dsh-theme-buxu/hot-reload`，带 `x-buxu-hot-reload: 1`）原地换新代码，再刷新页面；官方报告 `restartRequired` 时只提示「重启 DSH 后生效」，不自动杀进程。失败时旧版本继续运行，显示原因并可重试。
+- **接口/模块**：`lib/update.js`（版本比较、registry 查询、缓存与路由）、`lib/index.js` 挂载；客户端在 `lib/client.js` 的 `UpdateButton` 段，页头右侧操作组里位于点星 / 反馈之前。
+- **兼容性**：DSH 0.4.0-rc.2 的内置 `pluginManager.listBundles` 远程签名带一个可选 `options` 参数，必须传 `{}`（官方插件页同款）；本插件已按此调用并兼容旧的零参数版本。缺少 `pluginManager` 或市场时自动走另一条通道，两者都缺时提示「未找到可用的更新通道」。
+
 ## 环境变量（冷重启 / 转移）
 
 | 变量 | 作用 | 默认 |
@@ -313,7 +329,7 @@ dsh plugin --profile desktop remove dsh-theme-buxu
 - 插件引用的 `--dsw-*` token 已对 DSH 0.3.0-rc.4 客户端包逐项核对：不存在的旧变量名已替换为官方 `--dsw-alias-state-error-primary`，错误边界面板完全使用写死颜色（不依赖 token）。
 - 主题 token 通过官方 `--dsw-alias-*` 注入；会话按钮使用官方槽（`conversation.chat.user-actions`、`conversation.session.header.utilities`、`sidebar.session.row.leading`、`sidebar.panellist`、`sidebar.footer.action`、`shell.overlay`、`settings.section`）。
 - 标题栏「余笺」通过可选的 `ctx.inject(['webServer', 'deepseekAccount'])` 挂载；缺少任一服务（如非 Web profile）时静默不挂载，主题和其它功能照常。DSH 0.3.0-rc.4 上已实测余额 / 今日用度 / 峰谷 / 刷新 / 开关 / 深浅配色。
-- 主题本身不联网、无遥测；只有「余笺」在 Host 侧只读访问 DeepSeek 账号 / 平台用量接口（以及可选的 `DEEPSEEK_API_KEY` 余额回退）。除回退 marker 与会话转移外，不写任何数据（余笺纯只读）。
+- 主题本身无遥测；联网只读：Host 侧的「检查更新」查询 npm 最新版本号、可关闭的「余笺」访问 DeepSeek 账号 / 平台用量接口（以及可选的 `DEEPSEEK_API_KEY` 余额回退），以及你主动触发的点星 / 反馈（Host 侧调用 GitHub API）。除回退 marker、会话转移与官方更新通道自身的安装改动外，不写任何数据。
 
 ## 扩展
 
@@ -330,12 +346,11 @@ dsh plugin --profile desktop remove dsh-theme-buxu
 2. **成套**：配色决定强调色与推荐推理条，切换后整题一致。
 3. **文字可读优先**：正文颜色不随强调色漂移；自定义配色自动保证对比度下限。
 4. **功能语义色稳定**：待办蓝、重要橙不随主题变色，只按深浅分档。
-5. **无遥测；只读联网**：主题与其余功能零网络；只有标题栏「余笺」对 DeepSeek 官方账号 / 用量接口做只读查询，不写、不上传。
+5. **无遥测；只读联网**：主题与其余功能零遥测；联网仅限只读的「余笺」查询、插件更新检查（匿名查 npm 版本号）与你主动触发的点星 / 反馈；安装新版只走 DSH 官方更新通道，插件自己不写文件。
 
 ## 许可证
 
 MIT，见 [LICENSE](LICENSE)。
-
 
 
 
